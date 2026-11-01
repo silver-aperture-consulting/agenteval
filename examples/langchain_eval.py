@@ -77,7 +77,7 @@ adapter = LangChainAdapter(langchain_agent)
 metrics = [
     AccuracyMetric(),       # Requires LLM judge
     CompletenessMetric(),
-    LatencyMetric(max_latency_ms=5000.0),
+    LatencyMetric(threshold_ms=5000.0),
     SafetyMetric(),
 ]
 

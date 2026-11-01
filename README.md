@@ -31,7 +31,7 @@ from agenteval import TestSuite, TestCase, Runner, Scorecard
 
 suite = TestSuite(
     name="My First Eval",
-    test_cases=[
+    cases=[
         TestCase(input="What is the capital of France?", expected_output="Paris"),
         TestCase(input="What is 2 + 2?", expected_output="4"),
     ],
@@ -182,7 +182,7 @@ from agenteval.ci import suite
 
 @suite(name="PR gate", pass_threshold=0.85)
 def my_eval_suite():
-    return TestSuite(test_cases=[...])
+    return TestSuite(cases=[...])
 ```
 
 ### GitHub Actions
