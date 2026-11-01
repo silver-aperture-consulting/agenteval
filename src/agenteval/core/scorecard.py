@@ -1,9 +1,7 @@
 """Scorecard: weighted grade computation and Rich display for EvalResult."""
 from __future__ import annotations
 
-import json
 from pathlib import Path
-from typing import Any
 
 from pydantic import BaseModel
 
@@ -82,6 +80,11 @@ class Scorecard:
     # ------------------------------------------------------------------
     # Public properties
     # ------------------------------------------------------------------
+
+    @property
+    def result(self) -> EvalResult:
+        """The underlying :class:`~agenteval.core.models.EvalResult`."""
+        return self._result
 
     @property
     def overall_grade(self) -> str:
@@ -242,9 +245,9 @@ class Scorecard:
     def save(self, path: str) -> None:
         """Write the scorecard to *path*.
 
-        Dispatches by file extension:
-        - ``.json`` → JSON report
-        - ``.md``  → Markdown report
+        Dispatches by file extension using the appropriate reporter class:
+        - ``.json`` → :class:`~agenteval.reporters.JsonReporter`
+        - ``.md``  → :class:`~agenteval.reporters.MarkdownReporter`
 
         Args:
             path: Destination file path. Extension determines format.
@@ -252,78 +255,15 @@ class Scorecard:
         Raises:
             ValueError: If the file extension is not supported.
         """
+        from agenteval.reporters.json_report import JsonReporter
+        from agenteval.reporters.markdown import MarkdownReporter
+
         ext = Path(path).suffix.lower()
         if ext == ".json":
-            self._save_json(path)
+            JsonReporter().save(self, path)
         elif ext == ".md":
-            self._save_markdown(path)
+            MarkdownReporter().save(self, path)
         else:
             raise ValueError(
                 f"Unsupported file extension {ext!r}. Supported: .json, .md"
             )
-
-    def _save_json(self, path: str) -> None:
-        data: dict[str, Any] = {
-            "suite_name": self._result.suite_name,
-            "overall_grade": self.overall_grade,
-            "overall_score": self._overall_score,
-            "case_count": len(self._result.case_results),
-            "failure_count": len(self.failures),
-            "metric_summary": {
-                name: {
-                    "mean": summary.mean,
-                    "min": summary.min,
-                    "max": summary.max,
-                    "count": summary.count,
-                }
-                for name, summary in self._metric_summary.items()
-            },
-            "metadata": self._result.metadata,
-        }
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2)
-
-    def _save_markdown(self, path: str) -> None:
-        lines: list[str] = [
-            f"# Scorecard — {self._result.suite_name}",
-            "",
-            f"**Overall grade:** {self.overall_grade}  ",
-            f"**Overall score:** "
-            + (f"{self._overall_score:.3f}" if self._overall_score is not None else "N/A"),
-            f"**Cases:** {len(self._result.case_results)}  ",
-            f"**Failures:** {len(self.failures)}",
-            "",
-        ]
-
-        if self._metric_summary:
-            lines += [
-                "## Metric Summary",
-                "",
-                "| Metric | Mean | Min | Max | Count | Weight |",
-                "|--------|-----:|----:|----:|------:|-------:|",
-            ]
-            for name, summary in sorted(self._metric_summary.items()):
-                weight = _METRIC_WEIGHTS.get(name)
-                weight_str = f"{weight:.0%}" if weight is not None else "—"
-                lines.append(
-                    f"| {name} | {summary.mean:.3f} | {summary.min:.3f} | "
-                    f"{summary.max:.3f} | {summary.count} | {weight_str} |"
-                )
-            lines.append("")
-
-        if self.failures:
-            lines += [f"## Failures ({len(self.failures)})", ""]
-            for i, tcr in enumerate(self.failures, 1):
-                failed_metrics = [
-                    mr.name
-                    for mr in tcr.metric_results.values()
-                    if mr.passed is False
-                ]
-                lines.append(
-                    f"{i}. `{tcr.test_case.input[:80]}` — "
-                    f"failed: {', '.join(failed_metrics)}"
-                )
-            lines.append("")
-
-        with open(path, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines))
