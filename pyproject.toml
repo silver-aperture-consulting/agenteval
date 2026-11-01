@@ -66,6 +66,7 @@ packages = ["src/agenteval"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 addopts = "--cov=agenteval --cov-report=term-missing"
+filterwarnings = ["ignore::pytest.PytestCollectionWarning"]
 
 # NOTE: For accurate coverage (85%+), use:
 #   python -m coverage run -m pytest tests/ && python -m coverage report
@@ -74,6 +75,7 @@ addopts = "--cov=agenteval --cov-report=term-missing"
 [tool.coverage.run]
 source = ["src/agenteval"]
 branch = true
+relative_files = true
 
 [tool.coverage.report]
 show_missing = true

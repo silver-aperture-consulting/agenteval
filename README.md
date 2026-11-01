@@ -226,8 +226,8 @@ from agenteval.reporters import ConsoleReporter, MarkdownReporter, JsonReporter
 
 scorecard = Scorecard(result)
 
-# Rich terminal output
-ConsoleReporter().report(scorecard)
+# Rich terminal output (returns string; use scorecard.print() for direct output)
+print(ConsoleReporter().report(scorecard))
 
 # Markdown (for GitHub PR comments)
 MarkdownReporter().save(scorecard, path="eval_report.md")
