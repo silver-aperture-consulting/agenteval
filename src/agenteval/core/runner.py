@@ -14,6 +14,7 @@ from agenteval.core.models import (
     TestCaseResult,
     TestSuite,
 )
+from agenteval.metrics.base import BaseMetric
 
 
 class Runner:
@@ -34,12 +35,12 @@ class Runner:
         self,
         agent: Callable[[str], AgentResponse] | Callable[[str], Awaitable[AgentResponse]],
         suite: TestSuite,
-        metrics: list | None = None,
+        metrics: list[BaseMetric] | None = None,
         config: EvalConfig | None = None,
     ) -> None:
         self._agent = agent
         self._suite = suite
-        self._metrics: list = metrics if metrics is not None else []
+        self._metrics: list[BaseMetric] = metrics if metrics is not None else []
         self._config: EvalConfig = config or EvalConfig()
 
     # ------------------------------------------------------------------
