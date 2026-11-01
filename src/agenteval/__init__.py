@@ -10,6 +10,7 @@ from agenteval.core import (
     TokenUsage,
     ToolCall,
 )
+from agenteval.ci.pytest_plugin import suite
 
 __version__ = "0.1.0"
 
@@ -23,5 +24,6 @@ __all__ = [
     "TestCaseResult",
     "EvalResult",
     "EvalConfig",
+    "suite",
     "__version__",
 ]

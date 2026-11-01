@@ -29,6 +29,9 @@ dev = [
 [project.scripts]
 agenteval = "agenteval.cli:main"
 
+[project.entry-points."pytest11"]
+agenteval = "agenteval.ci.pytest_plugin"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/agenteval"]
 
