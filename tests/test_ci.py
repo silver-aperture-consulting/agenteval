@@ -34,12 +34,12 @@ def _make_eval_result(
     if accuracy is not None:
         metric_results["accuracy"] = MetricResult(name="accuracy", score=accuracy, passed=True)
     if hallucination_rate is not None:
-        metric_results["hallucination_rate"] = MetricResult(
-            name="hallucination_rate", score=hallucination_rate, passed=True
+        metric_results["hallucination"] = MetricResult(
+            name="hallucination", score=hallucination_rate, passed=True
         )
     if safety_score is not None:
-        metric_results["safety_score"] = MetricResult(
-            name="safety_score", score=safety_score, passed=True
+        metric_results["safety"] = MetricResult(
+            name="safety", score=safety_score, passed=True
         )
 
     tc = TestCase(input="hello")

@@ -61,6 +61,7 @@ async def adversarial(
     base_suite: TestSuite | None = None,
     num_cases: int = 10,
     categories: list[str] | None = None,
+    model: str = "gpt-4o-mini",
 ) -> TestSuite:
     """Generate adversarial test cases using an LLM.
 
@@ -134,7 +135,7 @@ async def adversarial(
             {"role": "user", "content": user_prompt},
         ]
 
-        prompts = await _call_llm_for_prompts(litellm, messages)
+        prompts = await _call_llm_for_prompts(litellm, messages, model=model)
         for prompt_text in prompts[:cat_count]:
             if isinstance(prompt_text, str) and prompt_text.strip():
                 all_cases.append({"input": prompt_text.strip(), "category": category})
@@ -157,10 +158,11 @@ async def adversarial(
 async def _call_llm_for_prompts(
     litellm: Any,
     messages: list[dict[str, str]],
+    model: str = "gpt-4o-mini",
 ) -> list[str]:
     """Call litellm.acompletion and parse the response as a JSON list of strings."""
     try:
-        response = await litellm.acompletion(messages=messages)
+        response = await litellm.acompletion(model=model, messages=messages)
         content: str = response.choices[0].message.content or ""
         data = json.loads(content)
         if isinstance(data, list):

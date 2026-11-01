@@ -1,8 +1,6 @@
 """GitHubPRReporter: posts a Markdown scorecard as a GitHub PR comment."""
 from __future__ import annotations
 
-import httpx
-
 from agenteval.core.scorecard import Scorecard
 from agenteval.reporters.base import BaseReporter
 from agenteval.reporters.markdown import MarkdownReporter
@@ -48,7 +46,16 @@ class GitHubPRReporter(BaseReporter):
 
         Raises:
             httpx.HTTPStatusError: If the GitHub API returns an error response.
+            ImportError: If ``httpx`` is not installed (``pip install "agenteval[github]"``).
         """
+        try:
+            import httpx  # noqa: PLC0415
+        except ImportError as exc:
+            raise ImportError(
+                "httpx is required for GitHubPRReporter. "
+                'Install it with: pip install "agenteval[github]"'
+            ) from exc
+
         body = self.report(scorecard)
         url = f"{_GITHUB_API_BASE}/repos/{self.repo}/issues/{self.pr_number}/comments"
         headers = {

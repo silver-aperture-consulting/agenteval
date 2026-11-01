@@ -35,6 +35,7 @@ async def from_docs(
     num_cases: int = 20,
     difficulty_distribution: dict[str, float] | None = None,
     include_adversarial: bool = False,
+    model: str = "gpt-4o-mini",
 ) -> TestSuite:
     """Generate a :class:`TestSuite` from documentation files.
 
@@ -101,7 +102,7 @@ async def from_docs(
         {"role": "user", "content": user_prompt},
     ]
 
-    pairs = await _call_llm_for_pairs(litellm, messages)
+    pairs = await _call_llm_for_pairs(litellm, messages, model=model)
     for pair in pairs[:num_cases]:
         question = str(pair.get("question", "")).strip()
         answer = str(pair.get("answer", "")).strip()
@@ -137,10 +138,11 @@ async def from_docs(
 async def _call_llm_for_pairs(
     litellm: Any,
     messages: list[dict[str, str]],
+    model: str = "gpt-4o-mini",
 ) -> list[dict[str, Any]]:
     """Call litellm.acompletion and parse the response as a JSON list."""
     try:
-        response = await litellm.acompletion(messages=messages)
+        response = await litellm.acompletion(model=model, messages=messages)
         content: str = response.choices[0].message.content or ""
         data = json.loads(content)
         if isinstance(data, list):

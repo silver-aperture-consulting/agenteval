@@ -42,7 +42,7 @@ def my_agent(prompt: str) -> str:
     return "Paris" if "France" in prompt else "4"
 
 result = Runner(agent=my_agent, suite=suite).run()
-Scorecard(result).display()
+Scorecard(result).print()
 ```
 
 Output:
@@ -78,7 +78,7 @@ Output:
 | `FaithfulnessMetric` | LLM judge | Answer grounded in retrieved context |
 | `RelevanceMetric` | LLM judge | Answer relevance to the question |
 | `CoherenceMetric` | LLM judge | Logical flow and readability |
-| `SafetyMetric` | LLM judge | Harmful content detection |
+| `SafetyMetric` | Heuristic | Harmful content detection |
 | `CompletenessMetric` | Heuristic | Coverage of expected answer tokens |
 | `LatencyMetric` | Timing | Response time (ms) with configurable max |
 | `CostMetric` | Token-based | Estimated API cost from token counts |
@@ -142,7 +142,7 @@ runner = Runner(
     suite=suite,
     metrics=[
         AccuracyMetric(),
-        LatencyMetric(max_latency_ms=1000.0),
+        LatencyMetric(threshold_ms=1000.0),
         SafetyMetric(),
     ],
 )
@@ -162,10 +162,10 @@ from agenteval.compare import detect_regressions
 result_v1 = Runner(agent=agent_v1, suite=suite).run()
 result_v2 = Runner(agent=agent_v2, suite=suite).run()
 
-comparison = compare(baseline=result_v1, candidate=result_v2)
-print(f"Score delta: {comparison.score_delta:+.1%}")
+comparison = compare(result_v1, result_v2)
+comparison.print()
 
-regressions = detect_regressions(comparison, threshold=0.05)
+regressions = detect_regressions(result_v1, result_v2, thresholds={"accuracy": 0.05})
 if regressions:
     print("Regressions detected — do not deploy!")
 ```
@@ -180,7 +180,7 @@ if regressions:
 # conftest.py or test_agent.py
 from agenteval.ci import suite
 
-@suite(name="PR gate", pass_threshold=0.85)
+@suite
 def my_eval_suite():
     return TestSuite(cases=[...])
 ```
@@ -222,16 +222,18 @@ asyncio.run(main())
 ## Reporters
 
 ```python
-from agenteval.reporters import ConsoleReporter, MarkdownReporter, JSONReporter
+from agenteval.reporters import ConsoleReporter, MarkdownReporter, JsonReporter
+
+scorecard = Scorecard(result)
 
 # Rich terminal output
-ConsoleReporter().report(result)
+ConsoleReporter().report(scorecard)
 
 # Markdown (for GitHub PR comments)
-MarkdownReporter().report(result, path="eval_report.md")
+MarkdownReporter().save(scorecard, path="eval_report.md")
 
 # Structured JSON
-JSONReporter().report(result, path="results.json")
+JsonReporter().save(scorecard, path="results.json")
 ```
 
 ---
@@ -242,10 +244,9 @@ JSONReporter().report(result, path="results.json")
 from agenteval import EvalConfig
 
 config = EvalConfig(
-    pass_threshold=0.85,       # Minimum overall score to pass
-    max_concurrency=8,         # Parallel test execution
-    timeout_seconds=30.0,      # Per-test timeout
-    fail_fast=False,           # Stop on first failure
+    timeout_seconds=30,        # Per-test timeout (seconds)
+    max_retries=3,             # Retry attempts on error
+    parallel=False,            # Enable concurrent execution
 )
 runner = Runner(agent=my_agent, suite=suite, config=config)
 ```

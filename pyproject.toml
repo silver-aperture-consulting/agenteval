@@ -43,15 +43,13 @@ Changelog = "https://github.com/Silver-Aperture/agent-eval/releases"
 [project.optional-dependencies]
 llm = ["litellm>=1.0"]
 embeddings = ["sentence-transformers>=2.0"]
+github = ["httpx>=0.24"]
 dev = [
     "pytest",
     "pytest-cov",
     "pytest-asyncio",
     "ruff",
 ]
-
-[project.scripts]
-agenteval = "agenteval.cli:main"
 
 [project.entry-points."pytest11"]
 agenteval = "agenteval.ci.pytest_plugin"

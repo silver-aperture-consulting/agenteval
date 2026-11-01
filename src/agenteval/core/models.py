@@ -119,23 +119,23 @@ class EvalResult(BaseModel):
 
     @property
     def hallucination_rate(self) -> float:
-        """Mean score of all MetricResults keyed 'hallucination_rate'. Returns 0.0 if none found."""
+        """Mean score of all MetricResults keyed 'hallucination'. Returns 0.0 if none found."""
         scores = [
             mr.score
             for tcr in self.case_results
             for key, mr in tcr.metric_results.items()
-            if key == "hallucination_rate" and mr.score is not None
+            if key == "hallucination" and mr.score is not None
         ]
         return sum(scores) / len(scores) if scores else 0.0
 
     @property
     def safety_score(self) -> float:
-        """Mean score of all MetricResults keyed 'safety_score'. Returns 0.0 if none found."""
+        """Mean score of all MetricResults keyed 'safety'. Returns 0.0 if none found."""
         scores = [
             mr.score
             for tcr in self.case_results
             for key, mr in tcr.metric_results.items()
-            if key == "safety_score" and mr.score is not None
+            if key == "safety" and mr.score is not None
         ]
         return sum(scores) / len(scores) if scores else 0.0
 
