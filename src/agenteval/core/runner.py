@@ -85,7 +85,10 @@ class Runner:
     async def _call_agent(self, prompt: str) -> AgentResponse:
         """Invoke the agent, normalising sync/async and catching exceptions."""
         try:
-            if inspect.iscoroutinefunction(self._agent):
+            _is_async = inspect.iscoroutinefunction(self._agent) or inspect.iscoroutinefunction(
+                getattr(self._agent, "__call__", None)
+            )
+            if _is_async:
                 response = await self._agent(prompt)
             else:
                 response = await asyncio.to_thread(self._agent, prompt)

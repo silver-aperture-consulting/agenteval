@@ -9,12 +9,36 @@ description = "Framework-agnostic AI agent evaluation SDK"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+authors = [{ name = "Silver-Aperture", email = "team@silver-aperture.dev" }]
+keywords = ["ai", "agent", "evaluation", "llm", "testing", "metrics"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
 dependencies = [
     "pydantic>=2.0",
     "pydantic-settings>=2.0",
     "pyyaml>=6.0",
     "rich>=13.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Silver-Aperture/agent-eval"
+Documentation = "https://github.com/Silver-Aperture/agent-eval#readme"
+Repository = "https://github.com/Silver-Aperture/agent-eval"
+"Bug Tracker" = "https://github.com/Silver-Aperture/agent-eval/issues"
+Changelog = "https://github.com/Silver-Aperture/agent-eval/releases"
 
 [project.optional-dependencies]
 llm = ["litellm>=1.0"]
@@ -41,6 +65,21 @@ packages = ["src/agenteval"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+addopts = "--cov=agenteval --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["agenteval"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@(abc\\.)?abstractmethod",
+]
 
 [tool.ruff]
 line-length = 100

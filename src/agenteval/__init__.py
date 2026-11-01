@@ -10,6 +10,9 @@ from agenteval.core import (
     TokenUsage,
     ToolCall,
 )
+from agenteval.core.runner import Runner
+from agenteval.core.scorecard import Scorecard
+from agenteval.compare import compare
 from agenteval.ci.pytest_plugin import suite
 
 __version__ = "0.1.0"
@@ -24,6 +27,9 @@ __all__ = [
     "TestCaseResult",
     "EvalResult",
     "EvalConfig",
+    "Runner",
+    "Scorecard",
+    "compare",
     "suite",
     "__version__",
 ]

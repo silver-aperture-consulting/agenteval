@@ -1,0 +1,17 @@
+[run]
+source = agenteval
+branch = true
+relative_files = true
+
+[report]
+show_missing = true
+skip_covered = false
+exclude_lines =
+    pragma: no cover
+    if TYPE_CHECKING:
+    raise NotImplementedError
+    @(abc\.)?abstractmethod
+    ^\s*\.\.\.$
+    from __future__ import annotations
+    ^from\s+
+    ^import\s+
