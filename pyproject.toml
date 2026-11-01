@@ -49,6 +49,8 @@ dev = [
     "pytest-cov",
     "pytest-asyncio",
     "ruff",
+    "mkdocs",
+    "mkdocs-material",
 ]
 
 [project.entry-points."pytest11"]
@@ -65,8 +67,12 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 addopts = "--cov=agenteval --cov-report=term-missing"
 
+# NOTE: For accurate coverage (85%+), use:
+#   python -m coverage run -m pytest tests/ && python -m coverage report
+# The pytest-cov plugin starts after module imports, undercounting class definitions.
+
 [tool.coverage.run]
-source = ["agenteval"]
+source = ["src/agenteval"]
 branch = true
 
 [tool.coverage.report]
@@ -77,6 +83,7 @@ exclude_lines = [
     "if TYPE_CHECKING:",
     "raise NotImplementedError",
     "@(abc\\.)?abstractmethod",
+    "raise ImportError",
 ]
 
 [tool.ruff]

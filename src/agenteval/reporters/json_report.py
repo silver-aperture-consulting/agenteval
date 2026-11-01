@@ -31,7 +31,7 @@ class JsonReporter(BaseReporter):
             A JSON string.
         """
         result = scorecard.result
-        overall_score = scorecard._overall_score  # noqa: SLF001
+        overall_score = scorecard.overall_score
 
         metric_data = {
             name: {

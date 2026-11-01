@@ -102,7 +102,8 @@ def test_eval_result_overall_grade_a() -> None:
     mr = MetricResult(name="accuracy", score=0.95, passed=True, details="excellent")
     tcr = TestCaseResult(test_case=tc, agent_response=resp, metric_results={"accuracy": mr})
     er = EvalResult(suite_name="test", case_results=[tcr], metadata={})
-    assert er.overall_grade == "A"
+    # 0.95 hits the A+ threshold in the shared grade scale
+    assert er.overall_grade == "A+"
 
 
 def test_eval_result_overall_grade_f() -> None:

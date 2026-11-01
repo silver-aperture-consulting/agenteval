@@ -36,7 +36,7 @@ class ConsoleReporter(BaseReporter):
         capture_console.print()
         capture_console.rule(f"Scorecard — {suite_name}")
 
-        overall_score = scorecard._overall_score  # noqa: SLF001
+        overall_score = scorecard.overall_score
         score_str = f"{overall_score:.3f}" if overall_score is not None else "—"
         capture_console.print(
             f"  Overall grade: {grade}  "

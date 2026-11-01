@@ -13,6 +13,8 @@ __all__ = [
     "LangChainAdapter",
     "OpenAIAssistantsAdapter",
     "AnthropicToolsAdapter",
+    "CrewAIAdapter",
+    "AutoGenAdapter",
 ]
 
 
@@ -29,4 +31,12 @@ def __getattr__(name: str) -> object:
         from agenteval.adapters.anthropic_tools import AnthropicToolsAdapter  # noqa: PLC0415
 
         return AnthropicToolsAdapter
+    if name == "CrewAIAdapter":
+        from agenteval.adapters.crewai import CrewAIAdapter  # noqa: PLC0415
+
+        return CrewAIAdapter
+    if name == "AutoGenAdapter":
+        from agenteval.adapters.autogen import AutoGenAdapter  # noqa: PLC0415
+
+        return AutoGenAdapter
     raise AttributeError(f"module 'agenteval.adapters' has no attribute {name!r}")

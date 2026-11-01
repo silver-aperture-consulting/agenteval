@@ -125,7 +125,7 @@ runner = Runner(agent=adapter, suite=suite)
 # pip install anthropic
 from agenteval.adapters import AnthropicToolsAdapter
 
-adapter = AnthropicToolsAdapter(client=anthropic_client, model="claude-3-5-sonnet-20241022")
+adapter = AnthropicToolsAdapter(client=anthropic_client, model="claude-3-5-sonnet-20241022", tools=[])
 runner = Runner(agent=adapter, suite=suite)
 ```
 
@@ -182,7 +182,7 @@ from agenteval.ci import suite
 
 @suite
 def my_eval_suite():
-    return TestSuite(cases=[...])
+    return TestSuite(name="my_eval", cases=[...])
 ```
 
 ### GitHub Actions

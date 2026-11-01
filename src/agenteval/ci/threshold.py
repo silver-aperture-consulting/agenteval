@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from agenteval.core.models import EvalResult
 
-_GRADE_ORDER = {"A": 4, "B": 3, "C": 2, "D": 1, "F": 0, "N/A": -1}
+_GRADE_ORDER = {"A+": 7, "A": 6, "B+": 5, "B": 4, "C": 3, "D": 2, "F": 1, "N/A": 0}
 
 
 class ThresholdViolation(BaseModel):

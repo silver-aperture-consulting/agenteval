@@ -33,7 +33,7 @@ class MarkdownReporter(BaseReporter):
         """
         result = scorecard.result
         grade = scorecard.overall_grade
-        overall_score = scorecard._overall_score  # noqa: SLF001
+        overall_score = scorecard.overall_score
         score_str = f"{overall_score:.3f}" if overall_score is not None else "N/A"
         case_count = len(result.case_results)
         failure_count = len(scorecard.failures)

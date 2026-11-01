@@ -37,8 +37,9 @@ async def test_cost_known_model_gpt4o() -> None:
     assert r.score is not None
     assert r.score > 0
     assert r.error is None
-    # 1000 * 2.5e-6 + 500 * 10e-6 = 0.0025 + 0.005 = 0.0075
-    assert abs(r.score - 0.0075) < 1e-9
+    # raw cost = 1000 * 2.5e-6 + 500 * 10e-6 = 0.0075
+    # normalised score = max(0, 1 - 0.0075 / 0.10) = 0.925
+    assert abs(r.score - 0.925) < 1e-6
 
 
 @pytest.mark.asyncio
@@ -118,8 +119,9 @@ async def test_cost_raw_model_takes_priority_over_metadata() -> None:
     r = await CostMetric().evaluate(tc, resp)
     assert r.score is not None
     # Should use gpt-4o-mini rates
-    expected = 1000 * 0.15e-6 + 500 * 0.60e-6
-    assert abs(r.score - expected) < 1e-12
+    raw_cost = 1000 * 0.15e-6 + 500 * 0.60e-6
+    expected = max(0.0, 1.0 - raw_cost / 0.10)
+    assert abs(r.score - expected) < 1e-9
 
 
 @pytest.mark.asyncio
@@ -147,8 +149,42 @@ async def test_cost_custom_pricing() -> None:
     )
     r = await CostMetric(pricing=custom).evaluate(TC, resp)
     assert r.score is not None
-    expected = 1000 * 1e-6 + 500 * 2e-6
-    assert abs(r.score - expected) < 1e-12
+    raw_cost = 1000 * 1e-6 + 500 * 2e-6
+    expected = max(0.0, 1.0 - raw_cost / 0.10)
+    assert abs(r.score - expected) < 1e-9
+
+
+@pytest.mark.asyncio
+async def test_cost_max_cost_parameter() -> None:
+    """Verify the max_cost parameter controls normalisation."""
+    resp = AgentResponse(
+        output="ok",
+        latency_ms=100,
+        tokens_used=TokenUsage(prompt_tokens=1000, completion_tokens=500, total_tokens=1500),
+        raw={"model": "gpt-4o"},
+    )
+    # raw cost = 0.0075
+    r1 = await CostMetric(max_cost=0.01).evaluate(TC, resp)
+    r2 = await CostMetric(max_cost=1.00).evaluate(TC, resp)
+    assert r1.score is not None and r2.score is not None
+    # With max_cost=0.01, score = max(0, 1 - 0.0075/0.01) = 0.25
+    assert abs(r1.score - 0.25) < 1e-6
+    # With max_cost=1.00, score = max(0, 1 - 0.0075/1.00) ≈ 0.9925
+    assert abs(r2.score - 0.9925) < 1e-6
+
+
+@pytest.mark.asyncio
+async def test_cost_score_zero_when_over_budget() -> None:
+    """Score should be 0.0 when cost exceeds max_cost."""
+    resp = AgentResponse(
+        output="ok",
+        latency_ms=100,
+        tokens_used=TokenUsage(prompt_tokens=100000, completion_tokens=50000, total_tokens=150000),
+        raw={"model": "gpt-4"},
+    )
+    r = await CostMetric(max_cost=0.01).evaluate(TC, resp)
+    assert r.score is not None
+    assert r.score == 0.0
 
 
 @pytest.mark.asyncio

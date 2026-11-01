@@ -28,7 +28,11 @@ DEFAULT_PRICING: dict[str, dict[str, float]] = {
 class CostMetric(BaseMetric):
     """Evaluates the cost of an agent response based on token usage.
 
-    The score is the computed cost in USD (raw cost, not normalised to [0,1]).
+    The score is normalised to ``[0, 1]`` where ``1.0`` means free and ``0.0``
+    means the cost has reached or exceeded ``max_cost``.  The formula is::
+
+        score = max(0, 1 - cost_usd / max_cost)
+
     Returns ``score=None`` with an error when the model is unknown.
 
     The model name is resolved from (in priority order):
@@ -39,10 +43,18 @@ class CostMetric(BaseMetric):
         pricing: Custom pricing dict mapping model name to
             ``{"prompt": float, "completion": float}`` per-token costs in USD.
             If ``None``, ``DEFAULT_PRICING`` is used.
+        max_cost: Budget ceiling in USD used for normalisation.  A cost of
+            ``$0.00`` yields score ``1.0``; ``max_cost`` or above yields ``0.0``.
+            Defaults to ``$0.10``.
     """
 
-    def __init__(self, pricing: dict[str, dict[str, float]] | None = None) -> None:
+    def __init__(
+        self,
+        pricing: dict[str, dict[str, float]] | None = None,
+        max_cost: float = 0.10,
+    ) -> None:
         self._pricing = pricing if pricing is not None else DEFAULT_PRICING
+        self._max_cost = max_cost
 
     @property
     def name(self) -> str:
@@ -83,10 +95,14 @@ class CostMetric(BaseMetric):
             + response.tokens_used.completion_tokens * rates["completion"]
         )
 
+        score = max(0.0, 1.0 - cost / self._max_cost) if self._max_cost > 0 else 0.0
+
         details = (
             f"model={model!r}, "
             f"prompt_tokens={response.tokens_used.prompt_tokens}, "
             f"completion_tokens={response.tokens_used.completion_tokens}, "
-            f"cost_usd={cost:.8f}"
+            f"cost_usd={cost:.8f}, "
+            f"max_cost={self._max_cost:.4f}, "
+            f"normalised_score={score:.4f}"
         )
-        return MetricResult(name=self.name, score=cost, passed=None, details=details)
+        return MetricResult(name=self.name, score=score, passed=None, details=details)

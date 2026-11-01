@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import asyncio
 import inspect
-from typing import Awaitable, Callable
+import time
+from typing import Any, Awaitable, Callable
 
 from agenteval.core.config import EvalConfig
 from agenteval.core.models import (
@@ -13,6 +14,8 @@ from agenteval.core.models import (
     TestCase,
     TestCaseResult,
     TestSuite,
+    ToolCall,
+    TokenUsage,
 )
 from agenteval.metrics.base import BaseMetric
 
@@ -27,12 +30,67 @@ def _default_metrics() -> list[BaseMetric]:
     return list(DEFAULT_METRICS)
 
 
+def _normalise_response(result: Any, latency_ms: float) -> AgentResponse:
+    """Normalise an agent return value into an AgentResponse.
+
+    Supports:
+    - ``AgentResponse`` — returned as-is (latency re-measured).
+    - ``str`` — wrapped as ``AgentResponse(output=result, ...)``.
+    - ``dict`` — keys mapped to AgentResponse fields (same logic as CustomAdapter).
+    - Anything else — coerced to ``str``.
+    """
+    if isinstance(result, AgentResponse):
+        return AgentResponse(
+            output=result.output,
+            tool_calls=result.tool_calls,
+            tokens_used=result.tokens_used,
+            latency_ms=latency_ms,
+            raw=result.raw,
+        )
+
+    if isinstance(result, str):
+        return AgentResponse(output=result, tool_calls=[], latency_ms=latency_ms, raw=None)
+
+    if isinstance(result, dict):
+        output: str = result.get("output", "")
+        raw_tc = result.get("tool_calls", [])
+        tool_calls: list[ToolCall] = []
+        for item in raw_tc or []:
+            if isinstance(item, ToolCall):
+                tool_calls.append(item)
+            elif isinstance(item, dict):
+                tool_calls.append(
+                    ToolCall(name=item["name"], arguments=item.get("arguments", {}))
+                )
+        tokens_raw = result.get("tokens_used")
+        tokens_used: TokenUsage | None = None
+        if isinstance(tokens_raw, TokenUsage):
+            tokens_used = tokens_raw
+        elif isinstance(tokens_raw, dict):
+            tokens_used = TokenUsage(
+                prompt_tokens=tokens_raw["prompt_tokens"],
+                completion_tokens=tokens_raw["completion_tokens"],
+                total_tokens=tokens_raw["total_tokens"],
+            )
+        return AgentResponse(
+            output=output,
+            tool_calls=tool_calls,
+            tokens_used=tokens_used,
+            latency_ms=latency_ms,
+            raw=result.get("raw"),
+        )
+
+    # Fallback: coerce to string
+    return AgentResponse(output=str(result), tool_calls=[], latency_ms=latency_ms, raw=None)
+
+
 class Runner:
     """Runs a :class:`TestSuite` through an agent and a list of metrics.
 
     Args:
-        agent: A callable that accepts a ``str`` prompt and returns either an
-            :class:`AgentResponse` directly or an ``Awaitable[AgentResponse]``.
+        agent: A callable that accepts a ``str`` prompt and returns an
+            :class:`AgentResponse`, a plain ``str``, a ``dict``, or an
+            ``Awaitable`` of any of those types.
         suite: The :class:`TestSuite` of test cases to evaluate.
         metrics: List of :class:`~agenteval.metrics.base.BaseMetric` instances.
             Defaults to an explicit empty list ``[]`` (no metrics applied) when
@@ -43,7 +101,7 @@ class Runner:
 
     def __init__(
         self,
-        agent: Callable[[str], AgentResponse] | Callable[[str], Awaitable[AgentResponse]],
+        agent: Callable[..., Any],
         suite: TestSuite,
         metrics: list[BaseMetric] | None = None,
         config: EvalConfig | None = None,
@@ -58,7 +116,25 @@ class Runner:
     # ------------------------------------------------------------------
 
     def run(self) -> EvalResult:
-        """Synchronous wrapper around :meth:`arun`."""
+        """Synchronous wrapper around :meth:`arun`.
+
+        Safe to call from inside an already-running event loop (e.g. Jupyter,
+        FastAPI) — falls back to a thread-based approach when ``asyncio.run()``
+        would raise ``RuntimeError``.
+        """
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+
+        if loop is not None:
+            # Already in an async context — run in a new thread so we get a
+            # fresh event loop that won't conflict with the outer one.
+            import concurrent.futures
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                return pool.submit(asyncio.run, self.arun()).result()
+
         return asyncio.run(self.arun())
 
     async def arun(self) -> EvalResult:
@@ -83,16 +159,18 @@ class Runner:
     # ------------------------------------------------------------------
 
     async def _call_agent(self, prompt: str) -> AgentResponse:
-        """Invoke the agent, normalising sync/async and catching exceptions."""
+        """Invoke the agent, normalising sync/async, return types, and catching exceptions."""
         try:
             _is_async = inspect.iscoroutinefunction(self._agent) or inspect.iscoroutinefunction(
                 getattr(self._agent, "__call__", None)
             )
+            start = time.perf_counter()
             if _is_async:
-                response = await self._agent(prompt)
+                result = await self._agent(prompt)
             else:
-                response = await asyncio.to_thread(self._agent, prompt)
-            return response
+                result = await asyncio.to_thread(self._agent, prompt)
+            latency_ms = (time.perf_counter() - start) * 1_000
+            return _normalise_response(result, latency_ms)
         except Exception as exc:  # noqa: BLE001
             return AgentResponse(
                 output="",

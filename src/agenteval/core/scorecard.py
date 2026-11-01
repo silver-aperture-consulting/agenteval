@@ -5,21 +5,12 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from agenteval.core.grades import GRADE_THRESHOLDS, grade_to_numeric, score_to_grade
 from agenteval.core.models import EvalResult, TestCaseResult
 
-# ---------------------------------------------------------------------------
-# Grade thresholds
-# ---------------------------------------------------------------------------
-
-_GRADE_THRESHOLDS: list[tuple[float, str]] = [
-    (0.95, "A+"),
-    (0.90, "A"),
-    (0.85, "B+"),
-    (0.80, "B"),
-    (0.70, "C"),
-    (0.60, "D"),
-    (0.0, "F"),
-]
+# Re-export for backward compatibility (used by MarkdownReporter etc.)
+_GRADE_THRESHOLDS = GRADE_THRESHOLDS
+_score_to_grade = score_to_grade
 
 # ---------------------------------------------------------------------------
 # Metric weights
@@ -35,14 +26,6 @@ _METRIC_WEIGHTS: dict[str, float] = {
     "cost": 0.05,
     "completeness": 0.05,
 }
-
-
-def _score_to_grade(score: float) -> str:
-    """Map a 0–1 score to a letter grade."""
-    for threshold, grade in _GRADE_THRESHOLDS:
-        if score >= threshold:
-            return grade
-    return "F"
 
 
 # ---------------------------------------------------------------------------
@@ -87,11 +70,24 @@ class Scorecard:
         return self._result
 
     @property
+    def overall_score(self) -> float | None:
+        """Weighted 0-1 score, or ``None`` when there is no data."""
+        return self._overall_score
+
+    @property
     def overall_grade(self) -> str:
         """Weighted letter grade: A+/A/B+/B/C/D/F, or 'N/A' if no data."""
         if self._overall_score is None:
             return "N/A"
-        return _score_to_grade(self._overall_score)
+        return score_to_grade(self._overall_score)
+
+    def meets_grade(self, minimum: str) -> bool:
+        """Return ``True`` if the overall grade meets or exceeds *minimum*.
+
+        Uses numeric ranking so that ``"A+" > "A" > "B+" > ... > "F"``.
+        Returns ``False`` when the grade is ``"N/A"`` (no data).
+        """
+        return grade_to_numeric(self.overall_grade) >= grade_to_numeric(minimum)
 
     @property
     def metric_summary(self) -> dict[str, MetricSummary]:
@@ -180,7 +176,7 @@ class Scorecard:
 
         # Summary row
         score_str = (
-            f"{self._overall_score:.3f}" if self._overall_score is not None else "—"
+            f"{self.overall_score:.3f}" if self.overall_score is not None else "—"
         )
         console.print(
             f"  Overall grade: [bold]{grade}[/bold]  "
@@ -263,7 +259,11 @@ class Scorecard:
             JsonReporter().save(self, path)
         elif ext == ".md":
             MarkdownReporter().save(self, path)
+        elif ext == ".html":
+            from agenteval.reporters.html import HtmlReporter  # noqa: PLC0415
+
+            HtmlReporter().save(self, path)
         else:
             raise ValueError(
-                f"Unsupported file extension {ext!r}. Supported: .json, .md"
+                f"Unsupported file extension {ext!r}. Supported: .json, .md, .html"
             )

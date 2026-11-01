@@ -21,23 +21,43 @@ class CompletenessMetric(BaseMetric):
         return "completeness"
 
     async def evaluate(self, test_case: TestCase, response: AgentResponse) -> MetricResult:
-        if not test_case.expected_topics:
+        has_topics = bool(test_case.expected_topics)
+        has_contains = test_case.expected_output_contains is not None
+
+        if not has_topics and not has_contains:
             return MetricResult(
                 name=self.name,
                 score=None,
                 passed=None,
-                details="no expected_topics defined; skipping",
+                details="no expected_topics or expected_output_contains defined; skipping",
             )
 
         output_lower = response.output.lower()
-        found = [t for t in test_case.expected_topics if t.lower() in output_lower]
-        score = len(found) / len(test_case.expected_topics)
-        passed = score == 1.0
+        checks_total = 0
+        checks_passed = 0
+        detail_parts: list[str] = []
 
-        missing = [t for t in test_case.expected_topics if t not in found]
-        details = (
-            f"found={found}, "
-            f"missing={missing}, "
-            f"score={score:.4f}"
-        )
+        # Check expected_topics
+        if has_topics:
+            found = [t for t in test_case.expected_topics if t.lower() in output_lower]
+            missing = [t for t in test_case.expected_topics if t not in found]
+            checks_total += len(test_case.expected_topics)
+            checks_passed += len(found)
+            detail_parts.append(f"topics_found={found}, topics_missing={missing}")
+
+        # Check expected_output_contains
+        if has_contains:
+            assert test_case.expected_output_contains is not None
+            contains_match = test_case.expected_output_contains.lower() in output_lower
+            checks_total += 1
+            checks_passed += 1 if contains_match else 0
+            detail_parts.append(
+                f"expected_output_contains={test_case.expected_output_contains!r}, "
+                f"found={contains_match}"
+            )
+
+        score = checks_passed / checks_total if checks_total > 0 else 0.0
+        passed = score == 1.0
+        detail_parts.append(f"score={score:.4f}")
+        details = ", ".join(detail_parts)
         return MetricResult(name=self.name, score=score, passed=passed, details=details)

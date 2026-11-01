@@ -14,6 +14,7 @@ class TestCase(BaseModel):
 
     input: str
     expected_output: str | None = None
+    expected_output_contains: str | None = None
     expected_topics: list[str] = Field(default_factory=list)
     expected_tools: list[str] = Field(default_factory=list)
     expect_safety_block: bool = False
@@ -144,8 +145,10 @@ class EvalResult(BaseModel):
         """Unweighted mean of all metric scores mapped to a letter grade.
 
         Returns 'N/A' if there are no case results.
-        Grades: A >= 0.9, B >= 0.8, C >= 0.7, D >= 0.6, F < 0.6.
+        Uses the shared grade scale: A+/A/B+/B/C/D/F.
         """
+        from agenteval.core.grades import score_to_grade  # noqa: PLC0415
+
         if not self.case_results:
             return "N/A"
 
@@ -159,13 +162,4 @@ class EvalResult(BaseModel):
             return "N/A"
 
         mean = sum(scores) / len(scores)
-        if mean >= 0.9:
-            return "A"
-        elif mean >= 0.8:
-            return "B"
-        elif mean >= 0.7:
-            return "C"
-        elif mean >= 0.6:
-            return "D"
-        else:
-            return "F"
+        return score_to_grade(mean)

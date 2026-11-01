@@ -14,5 +14,7 @@ from __future__ import annotations
 
 from agenteval.generators.adversarial import adversarial
 from agenteval.generators.from_docs import from_docs
+from agenteval.generators.from_logs import from_logs
+from agenteval.generators.regression import from_failures
 
-__all__ = ["from_docs", "adversarial"]
+__all__ = ["from_docs", "adversarial", "from_logs", "from_failures"]

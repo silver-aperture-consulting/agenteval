@@ -1,0 +1,23 @@
+site_name: agenteval
+site_description: Framework-agnostic AI agent evaluation SDK
+repo_url: https://github.com/Silver-Aperture/agent-eval
+theme:
+  name: material
+  palette:
+    scheme: default
+    primary: indigo
+    accent: indigo
+
+nav:
+  - Overview: index.md
+  - Getting Started: quickstart.md
+  - Metrics: metrics.md
+  - Adapters: adapters.md
+  - CI Integration: ci-integration.md
+  - Comparison: comparison.md
+  - API Reference: api-reference.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.highlight
+  - pymdownx.superfences

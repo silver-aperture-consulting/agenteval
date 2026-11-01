@@ -1,8 +1,6 @@
 """A/B comparison logic for EvalResult pairs."""
 from __future__ import annotations
 
-from typing import Any
-
 from pydantic import BaseModel, ConfigDict
 
 from agenteval.core.models import EvalResult
@@ -37,12 +35,6 @@ class ComparisonResult(BaseModel):
     regressed: list[str]
     unchanged: list[str]
     verdict: str
-    # Per-metric details: metric -> (score_a, score_b, delta)
-    _metric_details: dict[str, tuple[float, float, float]] = {}
-
-    def model_post_init(self, __context: Any) -> None:
-        # Store details in a mutable way even though model is frozen
-        object.__setattr__(self, "_metric_details", {})
 
     def print(self) -> None:
         """Print a human-readable comparison report to stdout."""
