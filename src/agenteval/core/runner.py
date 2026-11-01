@@ -17,6 +17,16 @@ from agenteval.core.models import (
 from agenteval.metrics.base import BaseMetric
 
 
+def _default_metrics() -> list[BaseMetric]:
+    """Return a fresh copy of the DEFAULT_METRICS list.
+
+    Imported lazily to avoid circular imports at module load time.
+    """
+    from agenteval.metrics import DEFAULT_METRICS  # noqa: PLC0415
+
+    return list(DEFAULT_METRICS)
+
+
 class Runner:
     """Runs a :class:`TestSuite` through an agent and a list of metrics.
 
@@ -25,9 +35,9 @@ class Runner:
             :class:`AgentResponse` directly or an ``Awaitable[AgentResponse]``.
         suite: The :class:`TestSuite` of test cases to evaluate.
         metrics: List of :class:`~agenteval.metrics.base.BaseMetric` instances.
-            Defaults to ``[]`` (no metrics applied) when an explicit empty list is
-            provided.  Pass ``None`` to use the default built-in non-LLM metrics
-            (not yet implemented; treated as ``[]`` for now).
+            Defaults to an explicit empty list ``[]`` (no metrics applied) when
+            provided.  Pass ``None`` to use :data:`~agenteval.metrics.DEFAULT_METRICS`
+            (non-LLM metrics: completeness, cost, latency, safety, tool_use).
         config: Optional :class:`EvalConfig`; uses defaults when ``None``.
     """
 
@@ -40,7 +50,7 @@ class Runner:
     ) -> None:
         self._agent = agent
         self._suite = suite
-        self._metrics: list[BaseMetric] = metrics if metrics is not None else []
+        self._metrics: list[BaseMetric] = metrics if metrics is not None else _default_metrics()
         self._config: EvalConfig = config or EvalConfig()
 
     # ------------------------------------------------------------------
