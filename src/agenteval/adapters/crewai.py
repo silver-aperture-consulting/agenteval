@@ -25,9 +25,9 @@ class CrewAIAdapter(BaseAdapter):
     def __init__(self, crew: Any) -> None:
         self._crew = crew
 
-    async def __call__(self, input: str) -> AgentResponse:
+    async def __call__(self, prompt: str) -> AgentResponse:
         start = time.perf_counter()
-        result = self._crew.kickoff(inputs={"input": input})
+        result = self._crew.kickoff(inputs={"input": prompt})
         latency_ms = (time.perf_counter() - start) * 1_000
 
         # CrewAI results expose a .raw or str() representation

@@ -13,7 +13,7 @@ except ImportError:
     )
 
 from agenteval.adapters.base import BaseAdapter
-from agenteval.core.models import AgentResponse, ToolCall, TokenUsage
+from agenteval.core.models import AgentResponse, TokenUsage, ToolCall
 
 _POLL_TERMINAL = {"completed", "failed", "cancelled", "expired"}
 _POLL_INTERVAL = 0.5  # seconds
@@ -31,7 +31,7 @@ class OpenAIAssistantsAdapter(BaseAdapter):
         self._client = client
         self._assistant_id = assistant_id
 
-    async def __call__(self, input: str) -> AgentResponse:
+    async def __call__(self, prompt: str) -> AgentResponse:
         import asyncio
 
         client = self._client
@@ -42,7 +42,7 @@ class OpenAIAssistantsAdapter(BaseAdapter):
         run = client.beta.threads.runs.create(
             thread_id=thread.id,
             assistant_id=self._assistant_id,
-            additional_messages=[{"role": "user", "content": input}],
+            additional_messages=[{"role": "user", "content": prompt}],
         )
 
         # Poll for completion

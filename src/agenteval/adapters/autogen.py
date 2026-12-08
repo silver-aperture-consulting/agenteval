@@ -25,9 +25,9 @@ class AutoGenAdapter(BaseAdapter):
     def __init__(self, agent: Any) -> None:
         self._agent = agent
 
-    async def __call__(self, input: str) -> AgentResponse:
+    async def __call__(self, prompt: str) -> AgentResponse:
         start = time.perf_counter()
-        messages = [{"role": "user", "content": input}]
+        messages = [{"role": "user", "content": prompt}]
         reply = self._agent.generate_reply(messages=messages)
         latency_ms = (time.perf_counter() - start) * 1_000
 

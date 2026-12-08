@@ -22,7 +22,6 @@ from agenteval.reporters import (
     MarkdownReporter,
 )
 
-
 # ---------------------------------------------------------------------------
 # Shared helpers / fixtures
 # ---------------------------------------------------------------------------
@@ -133,7 +132,8 @@ class TestMarkdownReporter:
         reporter = MarkdownReporter()
         path = str(tmp_path / "report.md")
         reporter.save(scorecard, path)
-        content = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
         assert "# Agent Scorecard" in content
 
     def test_markdown_reporter_empty_scorecard(self) -> None:
@@ -237,7 +237,8 @@ class TestConsoleReporter:
         reporter = ConsoleReporter()
         path = str(tmp_path / "console.txt")
         reporter.save(scorecard, path)
-        content = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
         assert "Scorecard" in content
 
 

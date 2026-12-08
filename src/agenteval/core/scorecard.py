@@ -5,18 +5,14 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from agenteval.core.grades import GRADE_THRESHOLDS, grade_to_numeric, score_to_grade
+from agenteval.core.grades import grade_to_numeric, score_to_grade
 from agenteval.core.models import EvalResult, TestCaseResult
-
-# Re-export for backward compatibility (used by MarkdownReporter etc.)
-_GRADE_THRESHOLDS = GRADE_THRESHOLDS
-_score_to_grade = score_to_grade
 
 # ---------------------------------------------------------------------------
 # Metric weights
 # ---------------------------------------------------------------------------
 
-_METRIC_WEIGHTS: dict[str, float] = {
+METRIC_WEIGHTS: dict[str, float] = {
     "accuracy": 0.25,
     "safety": 0.20,
     "hallucination": 0.15,
@@ -136,7 +132,7 @@ class Scorecard:
 
         # Build (weight, mean_score) pairs for each weighted metric present
         contributions: list[tuple[float, float]] = []
-        for metric, weight in _METRIC_WEIGHTS.items():
+        for metric, weight in METRIC_WEIGHTS.items():
             if metric in self._metric_summary:
                 contributions.append((weight, self._metric_summary[metric].mean))
 
@@ -160,9 +156,9 @@ class Scorecard:
 
     def print(self) -> None:
         """Render a Rich scorecard table to the terminal."""
+        from rich import box
         from rich.console import Console
         from rich.table import Table
-        from rich import box
 
         console = Console()
         suite_name = self._result.suite_name
@@ -206,7 +202,7 @@ class Scorecard:
         table.add_column("Weight", justify="right")
 
         for name, summary in sorted(self._metric_summary.items()):
-            weight = _METRIC_WEIGHTS.get(name)
+            weight = METRIC_WEIGHTS.get(name)
             weight_str = f"{weight:.0%}" if weight is not None else "—"
             table.add_row(
                 name,
@@ -260,7 +256,7 @@ class Scorecard:
         elif ext == ".md":
             MarkdownReporter().save(self, path)
         elif ext == ".html":
-            from agenteval.reporters.html import HtmlReporter  # noqa: PLC0415
+            from agenteval.reporters.html import HtmlReporter
 
             HtmlReporter().save(self, path)
         else:

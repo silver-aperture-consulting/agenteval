@@ -1,15 +1,16 @@
 """Tests for core agenteval data models."""
 import pytest
+
 from agenteval import (
-    TestCase,
-    TestSuite,
-    ToolCall,
     AgentResponse,
-    TokenUsage,
-    MetricResult,
-    TestCaseResult,
-    EvalResult,
     EvalConfig,
+    EvalResult,
+    MetricResult,
+    TestCase,
+    TestCaseResult,
+    TestSuite,
+    TokenUsage,
+    ToolCall,
 )
 
 

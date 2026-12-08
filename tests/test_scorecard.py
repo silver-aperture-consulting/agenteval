@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import textwrap
 
 import pytest
 
@@ -14,7 +13,6 @@ from agenteval.core.models import (
     TestCaseResult,
 )
 from agenteval.core.scorecard import MetricSummary, Scorecard
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -291,7 +289,8 @@ class TestScorecardSave:
         sc = Scorecard(_make_eval_result([tcr], suite_name="md_test"))
         path = str(tmp_path / "report.md")
         sc.save(path)
-        content = open(path).read()
+        with open(path) as f:
+            content = f.read()
         assert "Scorecard" in content or "md_test" in content
 
     def test_save_unsupported_extension_raises(self, tmp_path: pytest.TempPathFactory) -> None:

@@ -9,7 +9,7 @@ description = "Framework-agnostic AI agent evaluation SDK"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Silver-Aperture", email = "team@silver-aperture.dev" }]
+authors = [{ name = "Greg Collins" }]
 keywords = ["ai", "agent", "evaluation", "llm", "testing", "metrics"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -59,9 +59,6 @@ agenteval = "agenteval.ci.pytest_plugin"
 [tool.hatch.build.targets.wheel]
 packages = ["src/agenteval"]
 
-[tool.hatch.build.targets.wheel.shared-data]
-"src/agenteval/py.typed" = "agenteval/py.typed"
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
@@ -87,6 +84,12 @@ exclude_lines = [
     "@(abc\\.)?abstractmethod",
     "raise ImportError",
 ]
+
+[tool.mypy]
+strict = false
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
 
 [tool.ruff]
 line-length = 100

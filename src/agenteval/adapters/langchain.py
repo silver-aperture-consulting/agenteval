@@ -27,9 +27,9 @@ class LangChainAdapter(BaseAdapter):
         self._agent = agent
         self._tools = tools or []
 
-    async def __call__(self, input: str) -> AgentResponse:
+    async def __call__(self, prompt: str) -> AgentResponse:
         start = time.perf_counter()
-        result: dict[str, Any] = self._agent.invoke({"input": input})
+        result: dict[str, Any] = self._agent.invoke({"input": prompt})
         latency_ms = (time.perf_counter() - start) * 1_000
 
         output: str = result.get("output", "")

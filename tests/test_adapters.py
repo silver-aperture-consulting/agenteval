@@ -2,13 +2,11 @@
 from __future__ import annotations
 
 import sys
-from typing import Any
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
-from agenteval.core.models import AgentResponse, ToolCall, TokenUsage
-
+from agenteval.core.models import AgentResponse, ToolCall
 
 # ---------------------------------------------------------------------------
 # CustomAdapter
@@ -26,8 +24,9 @@ class TestCustomAdapterStringReturn:
         assert resp.tokens_used is None
 
     async def test_latency_is_positive(self):
-        from agenteval.adapters.custom import CustomAdapter
         import asyncio
+
+        from agenteval.adapters.custom import CustomAdapter
 
         async def slow(input: str) -> str:
             await asyncio.sleep(0.01)
@@ -147,8 +146,9 @@ class TestCustomAdapterStringReturn:
 
 class TestBaseAdapter:
     def test_base_adapter_is_abstract(self):
-        from agenteval.adapters.base import BaseAdapter
         import inspect
+
+        from agenteval.adapters.base import BaseAdapter
 
         assert inspect.isabstract(BaseAdapter)
 
@@ -183,7 +183,7 @@ class TestLangChainAdapterImportError:
             del sys.modules["agenteval.adapters.langchain"]
 
         with pytest.raises(ImportError, match="pip install langchain"):
-            from agenteval.adapters.langchain import LangChainAdapter  # noqa: F401
+            from agenteval.adapters.langchain import LangChainAdapter
             LangChainAdapter(agent=MagicMock())
 
     def test_import_error_message_contains_package_name(self, monkeypatch):
@@ -193,7 +193,7 @@ class TestLangChainAdapterImportError:
             del sys.modules["agenteval.adapters.langchain"]
 
         with pytest.raises(ImportError) as exc_info:
-            from agenteval.adapters.langchain import LangChainAdapter  # noqa: F401
+            from agenteval.adapters.langchain import LangChainAdapter
             LangChainAdapter(agent=MagicMock())
 
         assert "langchain" in str(exc_info.value).lower()
@@ -327,7 +327,7 @@ class TestOpenAIAssistantsAdapterImportError:
             del sys.modules["agenteval.adapters.openai_assistants"]
 
         with pytest.raises(ImportError, match="pip install openai"):
-            from agenteval.adapters.openai_assistants import OpenAIAssistantsAdapter  # noqa: F401
+            from agenteval.adapters.openai_assistants import OpenAIAssistantsAdapter
             OpenAIAssistantsAdapter(client=MagicMock(), assistant_id="asst_123")
 
 
@@ -495,7 +495,7 @@ class TestAnthropicToolsAdapterImportError:
             del sys.modules["agenteval.adapters.anthropic_tools"]
 
         with pytest.raises(ImportError, match="pip install anthropic"):
-            from agenteval.adapters.anthropic_tools import AnthropicToolsAdapter  # noqa: F401
+            from agenteval.adapters.anthropic_tools import AnthropicToolsAdapter
             AnthropicToolsAdapter(
                 client=MagicMock(), model="claude-3-opus-20240229", tools=[]
             )

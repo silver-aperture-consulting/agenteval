@@ -14,6 +14,10 @@ class CompletenessMetric(BaseMetric):
 
     Skips (returns ``score=None, passed=None``) when ``test_case.expected_topics``
     is empty.
+
+    Note: Unlike :class:`~agenteval.metrics.accuracy.AccuracyMetric` (which uses
+    case-sensitive exact match in ``"exact"`` mode), this metric always performs
+    case-insensitive comparisons.
     """
 
     @property
@@ -47,7 +51,8 @@ class CompletenessMetric(BaseMetric):
 
         # Check expected_output_contains
         if has_contains:
-            assert test_case.expected_output_contains is not None
+            if test_case.expected_output_contains is None:
+                raise ValueError("expected_output_contains must not be None when has_contains is True")
             contains_match = test_case.expected_output_contains.lower() in output_lower
             checks_total += 1
             checks_passed += 1 if contains_match else 0

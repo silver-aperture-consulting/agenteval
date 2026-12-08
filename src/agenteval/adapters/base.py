@@ -14,6 +14,6 @@ class BaseAdapter(ABC):
     """
 
     @abstractmethod
-    async def __call__(self, input: str) -> AgentResponse:
-        """Run the agent on *input* and return a normalised AgentResponse."""
+    async def __call__(self, prompt: str) -> AgentResponse:
+        """Run the agent on *prompt* and return a normalised AgentResponse."""
         ...

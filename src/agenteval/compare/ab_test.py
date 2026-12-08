@@ -5,8 +5,9 @@ from pydantic import BaseModel, ConfigDict
 
 from agenteval.core.models import EvalResult
 
-# Metrics where a lower score is better (i.e. an increase is a regression).
-_LOWER_IS_BETTER: frozenset[str] = frozenset({"cost", "latency"})
+# All metric scores are higher-is-better (CostMetric and LatencyMetric normalize
+# raw values so 1.0 = good). This set is kept for extensibility but is currently empty.
+_LOWER_IS_BETTER: frozenset[str] = frozenset()
 
 # Minimum absolute difference to classify a metric as changed rather than unchanged.
 _EPSILON: float = 1e-9
@@ -36,36 +37,44 @@ class ComparisonResult(BaseModel):
     unchanged: list[str]
     verdict: str
 
-    def print(self) -> None:
-        """Print a human-readable comparison report to stdout."""
-        print("=" * 60)
-        print("A/B Comparison Report")
-        print("=" * 60)
+    def format(self) -> str:
+        """Return a human-readable comparison report as a string."""
+        lines: list[str] = []
+        lines.append("=" * 60)
+        lines.append("A/B Comparison Report")
+        lines.append("=" * 60)
 
         if self.improved:
-            print(f"\n  Improved ({len(self.improved)}):")
+            lines.append(f"\n  Improved ({len(self.improved)}):")
             for m in self.improved:
-                print(f"    + {m}")
+                lines.append(f"    + {m}")
 
         if self.regressed:
-            print(f"\n  Regressed ({len(self.regressed)}):")
+            lines.append(f"\n  Regressed ({len(self.regressed)}):")
             for m in self.regressed:
-                print(f"    - {m}")
+                lines.append(f"    - {m}")
 
         if self.unchanged:
-            print(f"\n  Unchanged ({len(self.unchanged)}):")
+            lines.append(f"\n  Unchanged ({len(self.unchanged)}):")
             for m in self.unchanged:
-                print(f"    = {m}")
+                lines.append(f"    = {m}")
 
-        print(f"\nVerdict: {self.verdict}")
-        print("=" * 60)
+        lines.append(f"\nVerdict: {self.verdict}")
+        lines.append("=" * 60)
+        return "\n".join(lines)
+
+    def print(self) -> None:
+        """Print a human-readable comparison report to stdout."""
+        import sys
+
+        sys.stdout.write(self.format() + "\n")
 
 
 def compare(result_a: EvalResult, result_b: EvalResult) -> ComparisonResult:
     """Compare two EvalResults metric-by-metric and return a ComparisonResult.
 
-    Higher scores are considered better for all metrics except those in
-    ``_LOWER_IS_BETTER`` (currently ``cost`` and ``latency``).
+    All metric scores are higher-is-better (CostMetric and LatencyMetric
+    normalize raw values so that 1.0 = good).
     """
     avgs_a = _metric_averages(result_a)
     avgs_b = _metric_averages(result_b)

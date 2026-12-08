@@ -17,4 +17,4 @@ from agenteval.generators.from_docs import from_docs
 from agenteval.generators.from_logs import from_logs
 from agenteval.generators.regression import from_failures
 
-__all__ = ["from_docs", "adversarial", "from_logs", "from_failures"]
+__all__ = ["adversarial", "from_docs", "from_failures", "from_logs"]

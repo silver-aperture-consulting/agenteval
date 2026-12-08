@@ -27,21 +27,26 @@ class TestSuite(BaseModel):
     name: str
     cases: list[TestCase] = Field(default_factory=list)
 
-    def add(self, **kwargs: Any) -> "TestSuite":
+    def add(self, **kwargs: Any) -> TestSuite:
         """Add a new TestCase to this suite. Returns self for chaining."""
         self.cases.append(TestCase(**kwargs))
         return self
 
     @classmethod
-    def from_yaml(cls, path: str, name: str | None = None) -> "TestSuite":
+    def from_yaml(cls, path: str, name: str | None = None) -> TestSuite:
         """Load a TestSuite from a YAML file containing a list of case dicts."""
-        with open(path, encoding="utf-8") as f:
-            data: list[dict[str, Any]] = yaml.safe_load(f)
+        try:
+            with open(path, encoding="utf-8") as f:
+                data: list[dict[str, Any]] = yaml.safe_load(f)
+        except FileNotFoundError:
+            raise FileNotFoundError(
+                f"Test suite YAML file not found: {path}"
+            ) from None
         suite_name = name or path
         return cls.from_dict(data, name=suite_name)
 
     @classmethod
-    def from_dict(cls, data: list[dict[str, Any]], name: str = "unnamed") -> "TestSuite":
+    def from_dict(cls, data: list[dict[str, Any]], name: str = "unnamed") -> TestSuite:
         """Load a TestSuite from a list of dicts."""
         cases = [TestCase(**item) for item in data]
         return cls(name=name, cases=cases)
@@ -147,7 +152,7 @@ class EvalResult(BaseModel):
         Returns 'N/A' if there are no case results.
         Uses the shared grade scale: A+/A/B+/B/C/D/F.
         """
-        from agenteval.core.grades import score_to_grade  # noqa: PLC0415
+        from agenteval.core.grades import score_to_grade
 
         if not self.case_results:
             return "N/A"

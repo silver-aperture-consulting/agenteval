@@ -1,13 +1,11 @@
 """Tests for BaseMetric interface and Runner engine."""
 from __future__ import annotations
 
-from typing import Callable
-
-import pytest
+from collections.abc import Callable
 
 from agenteval.core.models import AgentResponse, MetricResult, TestSuite
-from agenteval.metrics.base import BaseMetric
 from agenteval.core.runner import Runner
+from agenteval.metrics.base import BaseMetric
 
 
 def make_echo_agent(text: str = "echo") -> Callable:

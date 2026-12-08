@@ -27,7 +27,8 @@ async def from_logs(
         logs: A list of dicts with ``"input"`` / ``"output"`` keys, or a path
             to a JSONL file.
         num_cases: Maximum number of test cases to generate.
-        model: LLM model name (reserved for future LLM-enhanced generation).
+        model: LLM model name. Currently unused — reserved for future
+            LLM-enhanced expected-output generation. Kept for API stability.
 
     Returns:
         A :class:`TestSuite` built from the log data.
@@ -37,11 +38,11 @@ async def from_logs(
     if isinstance(logs, str):
         path = Path(logs)
         records = []
-        with open(path, encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
-                if line:
-                    records.append(json.loads(line))
+        raw_text = path.read_text(encoding="utf-8")
+        for line in raw_text.splitlines():
+            line = line.strip()
+            if line:
+                records.append(json.loads(line))
     else:
         records = list(logs)
 

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import pytest
 
+from agenteval.compare import compare, detect_regressions
+from agenteval.compare.regression import Regression
 from agenteval.core.models import (
     AgentResponse,
     EvalResult,
@@ -10,10 +12,6 @@ from agenteval.core.models import (
     TestCase,
     TestCaseResult,
 )
-from agenteval.compare import compare, detect_regressions
-from agenteval.compare.ab_test import ComparisonResult
-from agenteval.compare.regression import Regression
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -124,38 +122,33 @@ class TestCompareHigherIsBetter:
 # ---------------------------------------------------------------------------
 
 
-class TestCompareLowerIsBetter:
-    def test_latency_increase_is_regression(self) -> None:
-        # latency score: higher raw score means worse latency
-        # Actually per brief: latency score decays from 1.0 (higher is better for score)
-        # but we interpret the metric named "latency" as lower-is-better based on
-        # task brief: "treat cost as lower-is-better, everything else as higher-is-better"
-        # Wait — re-reading: latency score decays from 1.0 (higher IS better).
-        # Cost score is lower-is-better. So only "cost" is lower-is-better.
-        # The brief example shows latency as regressed when 2.0 -> 2.1,
-        # but that's the raw latency_ms value, not the metric score.
-        # The brief says "higher is worse for latency" in the test comment.
-        # We'll treat "latency" metric as lower-is-better and "cost" as lower-is-better.
-        a = make_eval_result(latency=2.0)
-        b = make_eval_result(latency=2.1)
+class TestCompareNormalizedScores:
+    """All metric *scores* are higher-is-better (CostMetric/LatencyMetric
+    normalize raw values so 1.0 = good).  A decrease in score is a regression."""
+
+    def test_latency_score_decrease_is_regression(self) -> None:
+        # LatencyMetric returns normalized score (1.0 = fast, 0.0 = slow)
+        a = make_eval_result(latency=0.9)
+        b = make_eval_result(latency=0.7)
         comp = compare(a, b)
         assert "latency" in comp.regressed
 
-    def test_latency_decrease_is_improvement(self) -> None:
-        a = make_eval_result(latency=2.1)
-        b = make_eval_result(latency=2.0)
+    def test_latency_score_increase_is_improvement(self) -> None:
+        a = make_eval_result(latency=0.7)
+        b = make_eval_result(latency=0.9)
         comp = compare(a, b)
         assert "latency" in comp.improved
 
-    def test_cost_increase_is_regression(self) -> None:
-        a = make_eval_result(cost=0.01)
-        b = make_eval_result(cost=0.02)
+    def test_cost_score_decrease_is_regression(self) -> None:
+        # CostMetric returns normalized score (1.0 = cheap, 0.0 = expensive)
+        a = make_eval_result(cost=0.9)
+        b = make_eval_result(cost=0.7)
         comp = compare(a, b)
         assert "cost" in comp.regressed
 
-    def test_cost_decrease_is_improvement(self) -> None:
-        a = make_eval_result(cost=0.02)
-        b = make_eval_result(cost=0.01)
+    def test_cost_score_increase_is_improvement(self) -> None:
+        a = make_eval_result(cost=0.7)
+        b = make_eval_result(cost=0.9)
         comp = compare(a, b)
         assert "cost" in comp.improved
 
@@ -167,8 +160,9 @@ class TestCompareLowerIsBetter:
 
 class TestCompareMixed:
     def test_accuracy_improves_latency_regresses(self) -> None:
-        a = make_eval_result(accuracy=0.80, latency=2.0)
-        b = make_eval_result(accuracy=0.87, latency=2.1)
+        # Latency score decrease = regression (higher-is-better normalized scores)
+        a = make_eval_result(accuracy=0.80, latency=0.9)
+        b = make_eval_result(accuracy=0.87, latency=0.7)
         comp = compare(a, b)
         assert "accuracy" in comp.improved
         assert "latency" in comp.regressed
@@ -293,7 +287,7 @@ class TestCompareAveraging:
         # Metric only in B — should still be handled gracefully
         a = make_eval_result(accuracy=0.80)
         b = make_eval_result(accuracy=0.87, safety=0.90)
-        comp = compare(a, b)
+        comp = compare(a, b)  # noqa: F841
         # accuracy should be classified; safety only in b — implementation choice
 
 
@@ -372,25 +366,26 @@ class TestDetectRegressions:
         # Expect the large regression to be caught
         assert len(regs) >= 1
 
-    def test_cost_lower_is_better_regression(self) -> None:
-        # cost increases = regression
-        baseline = make_eval_result(cost=0.01)
-        current = make_eval_result(cost=0.05)  # increased by 0.04
-        regs = detect_regressions(baseline, current, thresholds={"cost": 0.02})
+    def test_cost_score_decrease_is_regression(self) -> None:
+        # Cost score decrease = regression (higher-is-better normalized scores)
+        baseline = make_eval_result(cost=0.90)
+        current = make_eval_result(cost=0.60)  # decreased by 0.30
+        regs = detect_regressions(baseline, current, thresholds={"cost": 0.20})
         assert len(regs) == 1
         assert regs[0].metric == "cost"
-        assert regs[0].delta == pytest.approx(0.04)
+        assert regs[0].delta == pytest.approx(-0.30)
 
-    def test_cost_decrease_is_not_regression(self) -> None:
-        baseline = make_eval_result(cost=0.05)
-        current = make_eval_result(cost=0.01)
-        regs = detect_regressions(baseline, current, thresholds={"cost": 0.02})
+    def test_cost_score_increase_is_not_regression(self) -> None:
+        baseline = make_eval_result(cost=0.60)
+        current = make_eval_result(cost=0.90)
+        regs = detect_regressions(baseline, current, thresholds={"cost": 0.20})
         assert len(regs) == 0
 
-    def test_latency_lower_is_better_regression(self) -> None:
-        baseline = make_eval_result(latency=2.0)
-        current = make_eval_result(latency=5.0)  # increased by 3.0
-        regs = detect_regressions(baseline, current, thresholds={"latency": 1.0})
+    def test_latency_score_decrease_is_regression(self) -> None:
+        # Latency score decrease = regression (higher-is-better normalized scores)
+        baseline = make_eval_result(latency=0.90)
+        current = make_eval_result(latency=0.50)  # decreased by 0.40
+        regs = detect_regressions(baseline, current, thresholds={"latency": 0.20})
         assert len(regs) == 1
         assert regs[0].metric == "latency"
 
@@ -420,9 +415,9 @@ class TestRegressionModel:
             current_score=0.80,
             delta=-0.10,
         )
-        with pytest.raises(Exception):
+        with pytest.raises(Exception):  # noqa: B017
             reg.metric = "other"  # type: ignore[misc]
 
     def test_regression_model_validation(self) -> None:
-        with pytest.raises(Exception):
+        with pytest.raises(Exception):  # noqa: B017
             Regression()  # type: ignore[call-arg]

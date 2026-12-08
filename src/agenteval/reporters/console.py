@@ -47,8 +47,8 @@ class ConsoleReporter(BaseReporter):
         capture_console.print()
 
         if scorecard.metric_summary:
-            from rich.table import Table
             from rich import box
+            from rich.table import Table
 
             table = Table(
                 title="Metric Summary",

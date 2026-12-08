@@ -1,7 +1,7 @@
 """MarkdownReporter: generates a Markdown scorecard report."""
 from __future__ import annotations
 
-from agenteval.core.scorecard import Scorecard, _METRIC_WEIGHTS
+from agenteval.core.scorecard import METRIC_WEIGHTS, Scorecard
 from agenteval.reporters.base import BaseReporter
 
 _BAR_WIDTH = 20
@@ -56,7 +56,7 @@ class MarkdownReporter(BaseReporter):
                 "|--------|-----:|----:|----:|------:|-------:|-----|",
             ]
             for name, summary in sorted(scorecard.metric_summary.items()):
-                weight = _METRIC_WEIGHTS.get(name)
+                weight = METRIC_WEIGHTS.get(name)
                 weight_str = f"{weight:.0%}" if weight is not None else "—"
                 bar = _ascii_bar(summary.mean)
                 lines.append(

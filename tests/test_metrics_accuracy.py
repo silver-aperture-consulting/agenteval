@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from agenteval.core.models import AgentResponse, MetricResult, TestCase
-from agenteval.llm.judge import JudgeResponse
+from agenteval.core.models import AgentResponse, TestCase
+from agenteval.llm.judge import JudgeResponse, LLMJudge
 from agenteval.metrics.accuracy import AccuracyMetric
 
 
@@ -18,8 +18,8 @@ def _tc(expected: str | None = "hello world") -> TestCase:
     return TestCase(input="What is the greeting?", expected_output=expected)
 
 
-def _mock_judge(score: float | None, reasoning: str = "looks good") -> object:
-    judge = AsyncMock()
+def _mock_judge(score: float | None, reasoning: str = "looks good") -> AsyncMock:
+    judge = AsyncMock(spec=LLMJudge)
     judge.judge = AsyncMock(
         return_value=JudgeResponse(score=score, reasoning=reasoning, raw={"score": score})
     )

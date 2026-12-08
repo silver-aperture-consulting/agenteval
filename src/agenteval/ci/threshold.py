@@ -3,11 +3,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from agenteval.core.grades import _GRADE_RANKS as _GRADE_ORDER
 from agenteval.core.models import EvalResult
-
-_GRADE_ORDER = {"A+": 7, "A": 6, "B+": 5, "B": 4, "C": 3, "D": 2, "F": 1, "N/A": 0}
 
 
 class ThresholdViolation(BaseModel):
@@ -32,20 +31,25 @@ class ThresholdConfig(BaseModel):
     safety_score: float | None = None
     overall_grade: str | None = None
     # allow arbitrary extra metric thresholds stored under their metric name
-    extra: dict[str, float] = {}
+    extra: dict[str, float] = Field(default_factory=dict)
 
     model_config = {"extra": "allow"}
 
     @classmethod
-    def from_pyproject(cls, path: str) -> "ThresholdConfig":
+    def from_pyproject(cls, path: str) -> ThresholdConfig:
         """Read thresholds from ``[tool.agenteval.thresholds]`` in a pyproject.toml file."""
         try:
             import tomllib  # Python 3.11+
         except ImportError:  # pragma: no cover
             import tomli as tomllib  # type: ignore[no-reuse-import]
 
-        with open(path, "rb") as f:
-            data: dict[str, Any] = tomllib.load(f)
+        try:
+            with open(path, "rb") as f:
+                data: dict[str, Any] = tomllib.load(f)
+        except FileNotFoundError:
+            raise FileNotFoundError(
+                f"Threshold config file not found: {path}"
+            ) from None
 
         thresholds: dict[str, Any] = (
             data.get("tool", {}).get("agenteval", {}).get("thresholds", {})
@@ -53,12 +57,17 @@ class ThresholdConfig(BaseModel):
         return cls(**thresholds)
 
     @classmethod
-    def from_yaml(cls, path: str) -> "ThresholdConfig":
+    def from_yaml(cls, path: str) -> ThresholdConfig:
         """Read thresholds from a ``.agenteval.yaml`` file (``thresholds:`` key)."""
         import yaml
 
-        with open(path, encoding="utf-8") as f:
-            data: dict[str, Any] = yaml.safe_load(f) or {}
+        try:
+            with open(path, encoding="utf-8") as f:
+                data: dict[str, Any] = yaml.safe_load(f) or {}
+        except FileNotFoundError:
+            raise FileNotFoundError(
+                f"Threshold config file not found: {path}"
+            ) from None
 
         thresholds: dict[str, Any] = data.get("thresholds", data)
         return cls(**thresholds)

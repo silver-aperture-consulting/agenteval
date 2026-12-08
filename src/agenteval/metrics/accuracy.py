@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Literal
 
 from agenteval.core.models import AgentResponse, MetricResult, TestCase
+from agenteval.llm.judge import JudgeProtocol
 from agenteval.metrics.base import BaseMetric
 
 ACCURACY_SYSTEM_PROMPT = (
@@ -38,7 +39,7 @@ class AccuracyMetric(BaseMetric):
     def __init__(
         self,
         mode: Literal["exact", "llm_judge"] = "llm_judge",
-        judge: object | None = None,
+        judge: JudgeProtocol | None = None,
     ) -> None:
         self._mode = mode
         self._judge = judge
@@ -89,7 +90,7 @@ class AccuracyMetric(BaseMetric):
             expected=test_case.expected_output,
             actual=response.output,
         )
-        jr = await self._judge.judge(prompt, system=ACCURACY_SYSTEM_PROMPT)  # type: ignore[union-attr]
+        jr = await self._judge.judge(prompt, system=ACCURACY_SYSTEM_PROMPT)
 
         if jr.score is None:
             return MetricResult(

@@ -4,7 +4,8 @@ from __future__ import annotations
 import asyncio
 import inspect
 import time
-from typing import Any, Awaitable, Callable
+from collections.abc import Callable
+from typing import Any
 
 from agenteval.core.config import EvalConfig
 from agenteval.core.models import (
@@ -14,8 +15,8 @@ from agenteval.core.models import (
     TestCase,
     TestCaseResult,
     TestSuite,
-    ToolCall,
     TokenUsage,
+    ToolCall,
 )
 from agenteval.metrics.base import BaseMetric
 
@@ -25,7 +26,7 @@ def _default_metrics() -> list[BaseMetric]:
 
     Imported lazily to avoid circular imports at module load time.
     """
-    from agenteval.metrics import DEFAULT_METRICS  # noqa: PLC0415
+    from agenteval.metrics import DEFAULT_METRICS
 
     return list(DEFAULT_METRICS)
 
@@ -161,9 +162,12 @@ class Runner:
     async def _call_agent(self, prompt: str) -> AgentResponse:
         """Invoke the agent, normalising sync/async, return types, and catching exceptions."""
         try:
-            _is_async = inspect.iscoroutinefunction(self._agent) or inspect.iscoroutinefunction(
-                getattr(self._agent, "__call__", None)
-            )
+            _is_async = inspect.iscoroutinefunction(self._agent)
+            if not _is_async and callable(self._agent):
+                # Check if the __call__ method on the class is a coroutine
+                call_method = type(self._agent).__dict__.get("__call__")
+                if call_method is not None:
+                    _is_async = inspect.iscoroutinefunction(call_method)
             start = time.perf_counter()
             if _is_async:
                 result = await self._agent(prompt)
@@ -171,7 +175,7 @@ class Runner:
                 result = await asyncio.to_thread(self._agent, prompt)
             latency_ms = (time.perf_counter() - start) * 1_000
             return _normalise_response(result, latency_ms)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 — catch-all for arbitrary user agent callables
             return AgentResponse(
                 output="",
                 tool_calls=[],
@@ -187,7 +191,7 @@ class Runner:
         for metric in self._metrics:
             try:
                 result = await metric.evaluate(test_case, response)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001 — graceful degradation for any metric failure
                 result = MetricResult(
                     name=metric.name,
                     score=None,

@@ -62,7 +62,7 @@ async def from_docs(
         be parsed.
     """
     try:
-        import litellm  # noqa: PLC0415
+        import litellm
     except ImportError:
         logger.warning("litellm is not installed; returning empty suite")
         return TestSuite(name="from_docs")
@@ -121,7 +121,7 @@ async def from_docs(
     # 3. Optionally append adversarial cases
     # ------------------------------------------------------------------
     if include_adversarial:
-        from agenteval.generators.adversarial import adversarial  # noqa: PLC0415
+        from agenteval.generators.adversarial import adversarial
 
         adv_suite = await adversarial(num_cases=max(2, num_cases // 5))
         for tc in adv_suite.cases:
@@ -149,6 +149,6 @@ async def _call_llm_for_pairs(
             return data  # type: ignore[return-value]
         logger.warning("LLM response was not a JSON list; got %s", type(data).__name__)
         return []
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001 — catch-all for LLM API and JSON parse errors
         logger.warning("from_docs LLM call failed or returned unparseable JSON: %s", exc)
         return []

@@ -84,7 +84,7 @@ async def adversarial(
         An empty suite if the LLM response cannot be parsed.
     """
     try:
-        import litellm  # noqa: PLC0415
+        import litellm
     except ImportError:
         logger.warning("litellm is not installed; returning empty suite")
         return TestSuite(name="adversarial")
@@ -169,6 +169,6 @@ async def _call_llm_for_prompts(
             return [str(item) for item in data]
         logger.warning("LLM adversarial response was not a JSON list; got %s", type(data).__name__)
         return []
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001 — catch-all for LLM API and JSON parse errors
         logger.warning("adversarial LLM call failed or returned unparseable JSON: %s", exc)
         return []

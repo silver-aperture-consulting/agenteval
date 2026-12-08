@@ -1,7 +1,7 @@
 """HtmlReporter: generates a standalone HTML scorecard report."""
 from __future__ import annotations
 
-from agenteval.core.scorecard import Scorecard, _METRIC_WEIGHTS
+from agenteval.core.scorecard import METRIC_WEIGHTS, Scorecard
 from agenteval.reporters.base import BaseReporter
 
 
@@ -19,7 +19,7 @@ class HtmlReporter(BaseReporter):
         # Build metric rows
         metric_rows = ""
         for name, summary in sorted(scorecard.metric_summary.items()):
-            weight = _METRIC_WEIGHTS.get(name)
+            weight = METRIC_WEIGHTS.get(name)
             weight_str = f"{weight:.0%}" if weight is not None else "&mdash;"
             pct = round(summary.mean * 100)
             metric_rows += (
@@ -105,7 +105,13 @@ class HtmlReporter(BaseReporter):
 
 def _esc(text: str) -> str:
     """Minimal HTML escaping."""
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return (
+        text.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+        .replace("'", "&#39;")
+    )
 
 
 def _grade_css_class(grade: str) -> str:

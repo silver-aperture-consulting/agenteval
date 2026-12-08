@@ -34,7 +34,7 @@ class GitHubPRReporter(BaseReporter):
         """
         return self._markdown_reporter.report(scorecard)
 
-    def save(self, scorecard: Scorecard, path: str = "") -> None:  # noqa: ARG002
+    def save(self, scorecard: Scorecard, path: str = "") -> None:
         """Post the scorecard as a comment on the configured GitHub PR.
 
         The *path* argument is ignored; the comment is always posted via the
@@ -49,7 +49,7 @@ class GitHubPRReporter(BaseReporter):
             ImportError: If ``httpx`` is not installed (``pip install "agenteval[github]"``).
         """
         try:
-            import httpx  # noqa: PLC0415
+            import httpx
         except ImportError as exc:
             raise ImportError(
                 "httpx is required for GitHubPRReporter. "

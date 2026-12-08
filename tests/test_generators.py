@@ -8,7 +8,6 @@ import pytest
 
 from agenteval.generators import adversarial, from_docs
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -179,7 +178,7 @@ async def test_adversarial_metadata_includes_category(mock_litellm: AsyncMock) -
 
 async def test_adversarial_with_base_suite(mock_litellm: AsyncMock) -> None:
     """When base_suite is provided, generated cases are informed by it."""
-    from agenteval.core.models import TestCase, TestSuite
+    from agenteval.core.models import TestSuite
 
     base = TestSuite(name="base")
     base.add(input="What is your refund policy?", expected_output="30 days.")

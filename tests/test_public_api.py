@@ -1,10 +1,9 @@
-"""Tests for the public API surface — ensures all exported symbols work correctly.
+"""Import smoke tests — verifies all public symbols are importable. These are intentionally shallow.
 
 This file also serves to drive coverage of __init__.py files and top-level imports.
 """
 from __future__ import annotations
 
-import importlib
 import pytest
 
 
@@ -13,15 +12,15 @@ class TestTopLevelImports:
 
     def test_core_models_importable(self) -> None:
         from agenteval import (
-            TestCase,
-            TestSuite,
-            ToolCall,
             AgentResponse,
-            TokenUsage,
-            MetricResult,
-            TestCaseResult,
-            EvalResult,
             EvalConfig,
+            EvalResult,
+            MetricResult,
+            TestCase,
+            TestCaseResult,
+            TestSuite,
+            TokenUsage,
+            ToolCall,
         )
         assert TestCase is not None
         assert TestSuite is not None
@@ -78,19 +77,19 @@ class TestAdaptersSubpackage:
         assert CustomAdapter is not None
 
     def test_langchain_adapter_in_all(self) -> None:
-        import agenteval.adapters as adapters
+        from agenteval import adapters
         assert "LangChainAdapter" in adapters.__all__
 
     def test_openai_assistants_adapter_in_all(self) -> None:
-        import agenteval.adapters as adapters
+        from agenteval import adapters
         assert "OpenAIAssistantsAdapter" in adapters.__all__
 
     def test_anthropic_tools_adapter_in_all(self) -> None:
-        import agenteval.adapters as adapters
+        from agenteval import adapters
         assert "AnthropicToolsAdapter" in adapters.__all__
 
     def test_unknown_attr_raises_attribute_error(self) -> None:
-        import agenteval.adapters as adapters
+        from agenteval import adapters
         with pytest.raises(AttributeError):
             _ = adapters.NonExistentAdapter  # type: ignore[attr-defined]
 
@@ -193,7 +192,7 @@ class TestPublicAPIUsability:
 
     def test_quickstart_pattern_works(self) -> None:
         """Reproduces the quickstart.py example — using CustomAdapter for str agents."""
-        from agenteval import TestSuite, TestCase, Runner, Scorecard
+        from agenteval import Runner, Scorecard, TestCase, TestSuite
         from agenteval.adapters import CustomAdapter
 
         suite = TestSuite(
@@ -216,7 +215,7 @@ class TestPublicAPIUsability:
 
     def test_compare_pattern_works(self) -> None:
         """Reproduces the compare_versions.py pattern in miniature."""
-        from agenteval import TestSuite, TestCase, Runner, compare
+        from agenteval import Runner, TestCase, TestSuite, compare
         from agenteval.adapters import CustomAdapter
         from agenteval.compare import detect_regressions
 

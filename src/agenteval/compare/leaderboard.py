@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
-from agenteval.core.grades import score_to_grade
 from agenteval.core.models import EvalResult
 from agenteval.core.scorecard import Scorecard
 
@@ -24,14 +23,24 @@ class LeaderboardResult(BaseModel):
 
     rankings: list[LeaderboardEntry]
 
+    def format(self) -> str:
+        """Return a human-readable leaderboard as a string."""
+        lines: list[str] = []
+        lines.append("=" * 50)
+        lines.append("Leaderboard")
+        lines.append("=" * 50)
+        for entry in self.rankings:
+            lines.append(
+                f"  #{entry.rank}  {entry.agent_name:<20s}  {entry.grade:<3s}  ({entry.score:.3f})"
+            )
+        lines.append("=" * 50)
+        return "\n".join(lines)
+
     def print(self) -> None:
         """Print a human-readable leaderboard to stdout."""
-        print("=" * 50)
-        print("Leaderboard")
-        print("=" * 50)
-        for entry in self.rankings:
-            print(f"  #{entry.rank}  {entry.agent_name:<20s}  {entry.grade:<3s}  ({entry.score:.3f})")
-        print("=" * 50)
+        import sys
+
+        sys.stdout.write(self.format() + "\n")
 
 
 class Leaderboard:

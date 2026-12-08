@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from agenteval.core.models import AgentResponse, MetricResult, TestCase
+from agenteval.llm.judge import JudgeProtocol
 from agenteval.metrics.base import BaseMetric
 
 RELEVANCE_SYSTEM_PROMPT = (
@@ -31,7 +32,7 @@ class RelevanceMetric(BaseMetric):
         judge: :class:`~agenteval.llm.judge.LLMJudge` instance used for scoring.
     """
 
-    def __init__(self, judge: object) -> None:
+    def __init__(self, judge: JudgeProtocol) -> None:
         self._judge = judge
 
     @property
@@ -43,7 +44,7 @@ class RelevanceMetric(BaseMetric):
             input=test_case.input,
             actual=response.output,
         )
-        jr = await self._judge.judge(prompt, system=RELEVANCE_SYSTEM_PROMPT)  # type: ignore[union-attr]
+        jr = await self._judge.judge(prompt, system=RELEVANCE_SYSTEM_PROMPT)
 
         if jr.score is None:
             return MetricResult(

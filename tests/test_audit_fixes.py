@@ -3,11 +3,11 @@ reporters, leaderboard, generators, grades, and dead-code removal."""
 from __future__ import annotations
 
 import asyncio
-import json
 from unittest.mock import MagicMock, patch
 
 import pytest
 
+from agenteval.core.grades import grade_to_numeric, score_to_grade
 from agenteval.core.models import (
     AgentResponse,
     EvalResult,
@@ -18,8 +18,6 @@ from agenteval.core.models import (
 )
 from agenteval.core.runner import Runner, _normalise_response
 from agenteval.core.scorecard import Scorecard
-from agenteval.core.grades import grade_to_numeric, score_to_grade
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -199,7 +197,8 @@ class TestHtmlReporter:
         sc = Scorecard(_make_eval_result([tcr]))
         path = str(tmp_path / "report.html")
         HtmlReporter().save(sc, path)
-        content = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
         assert "<!DOCTYPE html>" in content
 
     def test_scorecard_save_html_dispatch(self, tmp_path) -> None:
@@ -207,7 +206,8 @@ class TestHtmlReporter:
         sc = Scorecard(_make_eval_result([tcr]))
         path = str(tmp_path / "report.html")
         sc.save(path)
-        content = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
         assert "<!DOCTYPE html>" in content
 
     def test_html_failures_section(self) -> None:
@@ -237,6 +237,7 @@ class TestSlackReporter:
 
     def test_slack_save_posts_to_webhook(self) -> None:
         import httpx
+
         from agenteval.reporters.slack import SlackReporter
 
         calls = []

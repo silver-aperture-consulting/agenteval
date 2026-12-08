@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from agenteval.core.models import AgentResponse, TestCase
-from agenteval.llm.judge import JudgeResponse
+from agenteval.llm.judge import JudgeResponse, LLMJudge
 from agenteval.metrics.coherence import CoherenceMetric
 
 
@@ -18,8 +18,8 @@ def _tc(input_text: str = "Explain how compound interest works.") -> TestCase:
     return TestCase(input=input_text)
 
 
-def _mock_judge(score: float | None, reasoning: str = "judge reasoning") -> object:
-    judge = AsyncMock()
+def _mock_judge(score: float | None, reasoning: str = "judge reasoning") -> AsyncMock:
+    judge = AsyncMock(spec=LLMJudge)
     judge.judge = AsyncMock(
         return_value=JudgeResponse(score=score, reasoning=reasoning, raw={"score": score})
     )

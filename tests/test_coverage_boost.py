@@ -1,10 +1,9 @@
 """Additional tests to boost coverage on under-tested modules."""
 from __future__ import annotations
 
-import asyncio
-
 import pytest
 
+from agenteval.compare.regression import Regression
 from agenteval.core.config import EvalConfig
 from agenteval.core.grades import GRADE_THRESHOLDS, grade_to_numeric, score_to_grade
 from agenteval.core.models import (
@@ -18,9 +17,7 @@ from agenteval.core.models import (
     ToolCall,
 )
 from agenteval.core.runner import Runner
-from agenteval.core.scorecard import Scorecard, MetricSummary, _METRIC_WEIGHTS
-from agenteval.compare.regression import Regression
-
+from agenteval.core.scorecard import METRIC_WEIGHTS, Scorecard
 
 # ---------------------------------------------------------------------------
 # core/config.py
@@ -188,7 +185,7 @@ class TestRegressionModel:
 
     def test_regression_frozen(self) -> None:
         r = Regression(metric="accuracy", baseline_score=0.9, current_score=0.8, delta=-0.1)
-        with pytest.raises(Exception):
+        with pytest.raises(Exception):  # noqa: B017
             r.metric = "other"  # type: ignore
 
 
@@ -231,8 +228,8 @@ class TestScorecardExtra:
         assert sc.overall_score == pytest.approx(0.75)
 
     def test_metric_weights_exist(self) -> None:
-        assert "accuracy" in _METRIC_WEIGHTS
-        assert "safety" in _METRIC_WEIGHTS
+        assert "accuracy" in METRIC_WEIGHTS
+        assert "safety" in METRIC_WEIGHTS
 
 
 # ---------------------------------------------------------------------------

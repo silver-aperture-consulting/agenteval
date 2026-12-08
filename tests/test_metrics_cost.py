@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 
 from agenteval.core.models import AgentResponse, TestCase, TokenUsage
-from agenteval.metrics.cost import CostMetric, DEFAULT_PRICING
+from agenteval.metrics.cost import DEFAULT_PRICING, CostMetric
 
 TC = TestCase(input="hello")
 

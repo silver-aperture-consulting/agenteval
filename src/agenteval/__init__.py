@@ -1,4 +1,14 @@
 """agenteval — framework-agnostic AI agent evaluation SDK."""
+from agenteval.ci.pytest_plugin import suite
+from agenteval.compare import compare
+from agenteval.compare.cost_aware import CostAwareResult, CostAwareScorecard
+from agenteval.compare.statistics import StatisticalComparison
+from agenteval.conversation import (
+    Conversation,
+    ConversationEvaluator,
+    ConversationTestCase,
+    Turn,
+)
 from agenteval.core import (
     AgentResponse,
     EvalConfig,
@@ -12,24 +22,56 @@ from agenteval.core import (
 )
 from agenteval.core.runner import Runner
 from agenteval.core.scorecard import Scorecard
-from agenteval.compare import compare
-from agenteval.ci.pytest_plugin import suite
+from agenteval.human import (
+    AgreementCalculator,
+    HumanAutoCalibrator,
+    TaskBatch,
+    import_annotations,
+)
+from agenteval.metrics.latency_breakdown import LatencyBreakdown, LatencyBreakdownMetric
+from agenteval.safety import SafetyBenchmark, SafetyBenchmarkRunner, SafetyReport
+from agenteval.tools import (
+    ExpectedSequence,
+    SequenceAnalyzer,
+    ToolCallTrace,
+    ToolTrace,
+)
 
 __version__ = "0.1.0"
 
 __all__ = [
-    "TestCase",
-    "TestSuite",
-    "ToolCall",
     "AgentResponse",
-    "TokenUsage",
-    "MetricResult",
-    "TestCaseResult",
-    "EvalResult",
+    "AgreementCalculator",
+    "Conversation",
+    "ConversationEvaluator",
+    "ConversationTestCase",
+    "CostAwareResult",
+    "CostAwareScorecard",
     "EvalConfig",
+    "EvalResult",
+    "ExpectedSequence",
+    "HumanAutoCalibrator",
+    "LatencyBreakdown",
+    "LatencyBreakdownMetric",
+    "MetricResult",
     "Runner",
+    "SafetyBenchmark",
+    "SafetyBenchmarkRunner",
+    "SafetyReport",
     "Scorecard",
-    "compare",
-    "suite",
+    "SequenceAnalyzer",
+    "StatisticalComparison",
+    "TaskBatch",
+    "TestCase",
+    "TestCaseResult",
+    "TestSuite",
+    "TokenUsage",
+    "ToolCall",
+    "ToolCallTrace",
+    "ToolTrace",
+    "Turn",
     "__version__",
+    "compare",
+    "import_annotations",
+    "suite",
 ]

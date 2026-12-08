@@ -24,7 +24,8 @@ Then run pytest with the ``--agent-eval`` flag:
 from __future__ import annotations
 
 import functools
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import pytest
 
@@ -106,7 +107,7 @@ class _SuiteItem(pytest.Item):
         *,
         name: str,
         suite_fn: Callable[[], Any],
-    ) -> "_SuiteItem":
+    ) -> _SuiteItem:
         return super().from_parent(parent, name=name, suite_fn=suite_fn)  # type: ignore[return-value]
 
     def runtest(self) -> None:

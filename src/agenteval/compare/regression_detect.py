@@ -22,9 +22,9 @@ def detect_regressions(
     A regression is flagged when the absolute change in a metric moves in the
     worse direction **and** strictly exceeds the given threshold.
 
-    For higher-is-better metrics a decrease beyond the threshold is a regression.
-    For lower-is-better metrics (``cost``, ``latency``) an increase beyond the
-    threshold is a regression.
+    All metric scores are higher-is-better (CostMetric and LatencyMetric normalize
+    their raw values so that 1.0 = good). A decrease beyond the threshold is a
+    regression.
 
     Args:
         baseline: The reference EvalResult.

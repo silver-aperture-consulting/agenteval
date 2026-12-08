@@ -4,13 +4,20 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
 
 from pydantic import BaseModel
 
 from agenteval.core.config import EvalConfig
 
 logger = logging.getLogger(__name__)
+
+
+@runtime_checkable
+class JudgeProtocol(Protocol):
+    """Protocol for any object that can act as an LLM judge."""
+
+    async def judge(self, prompt: str, system: str | None = None) -> JudgeResponse: ...
 
 
 class JudgeResponse(BaseModel):
@@ -38,7 +45,7 @@ class LLMJudge:
         Retries up to ``config.max_retries`` times with exponential back-off.
         """
         try:
-            import litellm  # noqa: PLC0415
+            import litellm
         except ImportError as exc:
             return JudgeResponse(
                 score=None,
@@ -60,7 +67,7 @@ class LLMJudge:
                 )
                 content: str = response.choices[0].message.content or ""
                 return self._parse_response(content)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001 — catch-all for LLM API errors including vendor-specific exceptions
                 last_exc = exc
                 if attempt < self._config.max_retries - 1:
                     backoff = 2**attempt  # 1s, 2s, 4s …

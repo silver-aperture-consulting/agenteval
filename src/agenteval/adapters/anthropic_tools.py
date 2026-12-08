@@ -12,7 +12,7 @@ except ImportError:
     )
 
 from agenteval.adapters.base import BaseAdapter
-from agenteval.core.models import AgentResponse, ToolCall, TokenUsage
+from agenteval.core.models import AgentResponse, TokenUsage, ToolCall
 
 _DEFAULT_MAX_TOKENS = 4096
 
@@ -39,13 +39,13 @@ class AnthropicToolsAdapter(BaseAdapter):
         self._tools = tools
         self._max_tokens = max_tokens
 
-    async def __call__(self, input: str) -> AgentResponse:
+    async def __call__(self, prompt: str) -> AgentResponse:
         start = time.perf_counter()
         response = self._client.messages.create(
             model=self._model,
             max_tokens=self._max_tokens,
             tools=self._tools,
-            messages=[{"role": "user", "content": input}],
+            messages=[{"role": "user", "content": prompt}],
         )
         latency_ms = (time.perf_counter() - start) * 1_000
 

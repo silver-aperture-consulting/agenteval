@@ -1,13 +1,13 @@
 """CustomAdapter — wraps any callable and normalises its return value."""
 from __future__ import annotations
 
-import asyncio
 import inspect
 import time
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from agenteval.adapters.base import BaseAdapter
-from agenteval.core.models import AgentResponse, ToolCall, TokenUsage
+from agenteval.core.models import AgentResponse, TokenUsage, ToolCall
 
 
 class CustomAdapter(BaseAdapter):
@@ -27,12 +27,12 @@ class CustomAdapter(BaseAdapter):
     def __init__(self, fn: Callable[..., Any]) -> None:
         self._fn = fn
 
-    async def __call__(self, input: str) -> AgentResponse:
+    async def __call__(self, prompt: str) -> AgentResponse:
         start = time.perf_counter()
         if inspect.iscoroutinefunction(self._fn):
-            result = await self._fn(input)
+            result = await self._fn(prompt)
         else:
-            result = self._fn(input)
+            result = self._fn(prompt)
         latency_ms = (time.perf_counter() - start) * 1_000
 
         return self._normalise(result, latency_ms)

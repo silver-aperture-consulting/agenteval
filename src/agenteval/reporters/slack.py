@@ -47,7 +47,7 @@ class SlackReporter(BaseReporter):
 
     def save(self, scorecard: Scorecard, path: str = "") -> None:
         """Post the scorecard to Slack. *path* is ignored."""
-        import httpx  # noqa: PLC0415
+        import httpx
 
         text = self.report(scorecard)
         payload = {

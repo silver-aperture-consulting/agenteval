@@ -13,5 +13,3 @@ exclude_lines =
     @(abc\.)?abstractmethod
     ^\s*\.\.\.$
     from __future__ import annotations
-    ^from\s+
-    ^import\s+
