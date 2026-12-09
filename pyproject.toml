@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agenteval"
+name = "ai-agent-eval"
 version = "0.1.0"
 description = "Framework-agnostic AI agent evaluation SDK"
 readme = "README.md"
