@@ -1,5 +1,6 @@
 """agenteval — framework-agnostic AI agent evaluation SDK."""
-from agenteval.ci.pytest_plugin import suite
+from __future__ import annotations
+
 from agenteval.compare import compare
 from agenteval.compare.cost_aware import CostAwareResult, CostAwareScorecard
 from agenteval.compare.statistics import StatisticalComparison
@@ -75,3 +76,12 @@ __all__ = [
     "import_annotations",
     "suite",
 ]
+
+
+def __getattr__(name: str) -> object:
+    if name == "suite":
+        from agenteval.ci.pytest_plugin import suite
+
+        return suite
+    msg = f"module {__name__!r} has no attribute {name!r}"
+    raise AttributeError(msg)
