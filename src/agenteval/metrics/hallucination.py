@@ -1,4 +1,5 @@
 """HallucinationMetric: detects fabricated claims via LLM judge."""
+
 from __future__ import annotations
 
 from agenteval.core.models import AgentResponse, MetricResult, TestCase

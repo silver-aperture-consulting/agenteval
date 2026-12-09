@@ -1,4 +1,5 @@
 """A/B comparison and regression detection for agenteval."""
+
 from __future__ import annotations
 
 from agenteval.compare.ab_test import ComparisonResult, compare

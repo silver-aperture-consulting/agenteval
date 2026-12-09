@@ -1,4 +1,5 @@
 """Tests for human-in-the-loop evaluation workflow (Enhancement 5)."""
+
 from __future__ import annotations
 
 import json
@@ -64,7 +65,9 @@ class TestTaskBatchCSV:
     def test_to_csv_creates_file(self) -> None:
         tasks = [
             EvaluationTask(
-                task_id="t1", input_text="q1", output_text="a1",
+                task_id="t1",
+                input_text="q1",
+                output_text="a1",
                 criteria=["accuracy", "safety"],
             ),
         ]
@@ -81,8 +84,11 @@ class TestTaskBatchCSV:
     def test_csv_round_trip(self) -> None:
         tasks = [
             EvaluationTask(
-                task_id="t1", input_text="q1", output_text="a1",
-                context="ctx", criteria=["accuracy"],
+                task_id="t1",
+                input_text="q1",
+                output_text="a1",
+                context="ctx",
+                criteria=["accuracy"],
             ),
         ]
         batch = TaskBatch(tasks=tasks)
@@ -138,8 +144,11 @@ class TestTaskBatchJSON:
     def test_json_round_trip(self) -> None:
         tasks = [
             EvaluationTask(
-                task_id="t1", input_text="q1", output_text="a1",
-                criteria=["accuracy"], context="ctx1",
+                task_id="t1",
+                input_text="q1",
+                output_text="a1",
+                criteria=["accuracy"],
+                context="ctx1",
             ),
         ]
         batch = TaskBatch(tasks=tasks)

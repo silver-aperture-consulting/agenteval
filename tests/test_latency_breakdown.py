@@ -1,4 +1,5 @@
 """Tests for Enhancement 3: Latency Breakdown by Component — 17 tests."""
+
 from __future__ import annotations
 
 import pytest
@@ -9,6 +10,7 @@ from agenteval.metrics.latency_breakdown import LatencyBreakdown, LatencyBreakdo
 # ===========================================================================
 # LatencyBreakdown model tests (7)
 # ===========================================================================
+
 
 class TestLatencyBreakdownModel:
     def test_creation(self) -> None:
@@ -83,6 +85,7 @@ class TestLatencyBreakdownModel:
 # ===========================================================================
 # LatencyBreakdownMetric tests (6)
 # ===========================================================================
+
 
 class TestLatencyBreakdownMetric:
     @pytest.fixture
@@ -162,6 +165,7 @@ class TestLatencyBreakdownMetric:
 # ===========================================================================
 # Edge case tests (4)
 # ===========================================================================
+
 
 class TestLatencyBreakdownEdgeCases:
     def test_missing_timing_dict(self) -> None:

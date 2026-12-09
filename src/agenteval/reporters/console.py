@@ -1,4 +1,5 @@
 """ConsoleReporter: delegates to Scorecard.print() via a Rich Console."""
+
 from __future__ import annotations
 
 import io
@@ -75,13 +76,10 @@ class ConsoleReporter(BaseReporter):
             capture_console.print(f"  Failures ({failure_count}):")
             for i, tcr in enumerate(scorecard.failures, 1):
                 failed_metrics = [
-                    mr.name
-                    for mr in tcr.metric_results.values()
-                    if mr.passed is False
+                    mr.name for mr in tcr.metric_results.values() if mr.passed is False
                 ]
                 capture_console.print(
-                    f"  {i}. {tcr.test_case.input[:60]!r} — "
-                    f"failed: {', '.join(failed_metrics)}"
+                    f"  {i}. {tcr.test_case.input[:60]!r} — failed: {', '.join(failed_metrics)}"
                 )
             capture_console.print()
 

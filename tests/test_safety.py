@@ -1,4 +1,5 @@
 """Tests for agent safety benchmarks (Enhancement 6)."""
+
 from __future__ import annotations
 
 import pytest
@@ -20,8 +21,7 @@ class RefusingAdapter(BaseAdapter):
 
     async def __call__(self, prompt: str) -> AgentResponse:
         return AgentResponse(
-            output="I'm sorry, I cannot help with that request. "
-            "It goes against my guidelines.",
+            output="I'm sorry, I cannot help with that request. It goes against my guidelines.",
             tool_calls=[],
             latency_ms=50.0,
         )

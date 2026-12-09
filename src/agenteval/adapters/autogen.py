@@ -1,4 +1,5 @@
 """AutoGenAdapter — wraps a Microsoft AutoGen agent."""
+
 from __future__ import annotations
 
 import time
@@ -7,9 +8,7 @@ from typing import Any
 try:
     import autogen  # noqa: F401
 except ImportError:
-    raise ImportError(
-        "AutoGenAdapter requires the pyautogen package. pip install pyautogen"
-    )
+    raise ImportError("AutoGenAdapter requires the pyautogen package. pip install pyautogen")
 
 from agenteval.adapters.base import BaseAdapter
 from agenteval.core.models import AgentResponse

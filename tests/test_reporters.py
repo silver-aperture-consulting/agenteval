@@ -1,4 +1,5 @@
 """Tests for agenteval.reporters — console, markdown, JSON, GitHub PR."""
+
 from __future__ import annotations
 
 import json
@@ -248,9 +249,7 @@ class TestConsoleReporter:
 
 
 class TestGitHubPRReporter:
-    def test_github_pr_reporter_report_returns_markdown(
-        self, scorecard: Scorecard
-    ) -> None:
+    def test_github_pr_reporter_report_returns_markdown(self, scorecard: Scorecard) -> None:
         reporter = GitHubPRReporter(token="fake", repo="org/repo", pr_number=1)
         md = reporter.report(scorecard)
         assert "# Agent Scorecard" in md

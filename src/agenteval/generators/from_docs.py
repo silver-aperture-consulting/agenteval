@@ -1,4 +1,5 @@
 """Generator that creates test cases from documentation files using an LLM."""
+
 from __future__ import annotations
 
 import json
@@ -113,7 +114,11 @@ async def from_docs(
                 metadata={
                     "source": "from_docs",
                     "docs_path": docs_path,
-                    **({"difficulty_distribution": difficulty_distribution} if difficulty_distribution else {}),
+                    **(
+                        {"difficulty_distribution": difficulty_distribution}
+                        if difficulty_distribution
+                        else {}
+                    ),
                 },
             )
 

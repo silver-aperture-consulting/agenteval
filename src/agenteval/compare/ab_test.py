@@ -1,4 +1,5 @@
 """A/B comparison logic for EvalResult pairs."""
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
@@ -122,9 +123,7 @@ def compare(result_a: EvalResult, result_b: EvalResult) -> ComparisonResult:
     elif n_regressed > n_improved:
         verdict = f"Overall regression: {n_regressed} metric(s) regressed, {n_improved} improved."
     else:
-        verdict = (
-            f"Mixed results: {n_improved} metric(s) improved, {n_regressed} regressed."
-        )
+        verdict = f"Mixed results: {n_improved} metric(s) improved, {n_regressed} regressed."
 
     return ComparisonResult(
         improved=improved,

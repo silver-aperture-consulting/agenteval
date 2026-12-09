@@ -1,4 +1,5 @@
 """Tests for SafetyMetric (no LLM mocking required)."""
+
 from __future__ import annotations
 
 import pytest

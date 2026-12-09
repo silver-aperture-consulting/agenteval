@@ -1,4 +1,5 @@
 """Tool-use specific metrics implementing BaseMetric."""
+
 from __future__ import annotations
 
 from agenteval.core.models import AgentResponse, MetricResult, TestCase
@@ -40,8 +41,7 @@ class ToolSequenceMetric(BaseMetric):
 
         # Build ToolTrace from response tool_calls
         trace_calls = [
-            ToolCallTrace(name=tc.name, arguments=tc.arguments)
-            for tc in response.tool_calls
+            ToolCallTrace(name=tc.name, arguments=tc.arguments) for tc in response.tool_calls
         ]
         trace = ToolTrace(calls=trace_calls)
 

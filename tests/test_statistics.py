@@ -1,4 +1,5 @@
 """Tests for Enhancement 4: Statistical Regression Detection — 30 tests."""
+
 from __future__ import annotations
 
 import pytest
@@ -10,6 +11,7 @@ from agenteval.compare.statistics import (
 # ===========================================================================
 # Bootstrap CI tests (7)
 # ===========================================================================
+
 
 class TestBootstrapCI:
     @pytest.fixture
@@ -66,6 +68,7 @@ class TestBootstrapCI:
 # Mann-Whitney U tests (6)
 # ===========================================================================
 
+
 class TestMannWhitney:
     @pytest.fixture
     def comp(self) -> StatisticalComparison:
@@ -112,6 +115,7 @@ class TestMannWhitney:
 # ===========================================================================
 # Effect size tests (6)
 # ===========================================================================
+
 
 class TestEffectSize:
     @pytest.fixture
@@ -161,6 +165,7 @@ class TestEffectSize:
 # ===========================================================================
 # is_regression tests (6)
 # ===========================================================================
+
 
 class TestIsRegression:
     @pytest.fixture
@@ -215,6 +220,7 @@ class TestIsRegression:
 # compare_multiple_metrics tests (5)
 # ===========================================================================
 
+
 class TestCompareMultipleMetrics:
     @pytest.fixture
     def comp(self) -> StatisticalComparison:
@@ -235,9 +241,7 @@ class TestCompareMultipleMetrics:
             "accuracy": [0.4] * 50,
             "safety": [0.4] * 50,
         }
-        results = comp.compare_multiple_metrics(
-            metrics_a, metrics_b, correction="bonferroni"
-        )
+        results = comp.compare_multiple_metrics(metrics_a, metrics_b, correction="bonferroni")
         assert len(results) == 2
 
     def test_multiple_holm(self, comp: StatisticalComparison) -> None:
@@ -249,9 +253,7 @@ class TestCompareMultipleMetrics:
             "accuracy": [0.4] * 50,
             "safety": [0.4] * 50,
         }
-        results = comp.compare_multiple_metrics(
-            metrics_a, metrics_b, correction="holm"
-        )
+        results = comp.compare_multiple_metrics(metrics_a, metrics_b, correction="holm")
         assert len(results) == 2
 
     def test_no_common_metrics(self, comp: StatisticalComparison) -> None:
@@ -263,7 +265,5 @@ class TestCompareMultipleMetrics:
     def test_all_pass(self, comp: StatisticalComparison) -> None:
         metrics_a = {"accuracy": [0.7] * 50}
         metrics_b = {"accuracy": [0.75] * 50}
-        results = comp.compare_multiple_metrics(
-            metrics_a, metrics_b, correction="none"
-        )
+        results = comp.compare_multiple_metrics(metrics_a, metrics_b, correction="none")
         assert results["accuracy"].is_regression is False

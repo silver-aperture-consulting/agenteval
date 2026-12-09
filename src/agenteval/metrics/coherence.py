@@ -1,4 +1,5 @@
 """CoherenceMetric: rates logical coherence of the response via LLM judge."""
+
 from __future__ import annotations
 
 from agenteval.core.models import AgentResponse, MetricResult, TestCase

@@ -1,4 +1,5 @@
 """LatencyMetric: scores agent response latency against a configurable threshold."""
+
 from __future__ import annotations
 
 from agenteval.core.models import AgentResponse, MetricResult, TestCase

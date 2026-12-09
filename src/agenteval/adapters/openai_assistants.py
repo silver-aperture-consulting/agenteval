@@ -1,4 +1,5 @@
 """OpenAIAssistantsAdapter — wraps an OpenAI Assistants API client."""
+
 from __future__ import annotations
 
 import json
@@ -8,9 +9,7 @@ from typing import Any
 try:
     import openai  # noqa: F401
 except ImportError:
-    raise ImportError(
-        "OpenAIAssistantsAdapter requires the openai package. pip install openai"
-    )
+    raise ImportError("OpenAIAssistantsAdapter requires the openai package. pip install openai")
 
 from agenteval.adapters.base import BaseAdapter
 from agenteval.core.models import AgentResponse, TokenUsage, ToolCall
@@ -48,9 +47,7 @@ class OpenAIAssistantsAdapter(BaseAdapter):
         # Poll for completion
         while run.status not in _POLL_TERMINAL:
             await asyncio.sleep(_POLL_INTERVAL)
-            run = client.beta.threads.runs.retrieve(
-                thread_id=thread.id, run_id=run.id
-            )
+            run = client.beta.threads.runs.retrieve(thread_id=thread.id, run_id=run.id)
 
         latency_ms = (time.perf_counter() - start) * 1_000
 
@@ -59,9 +56,7 @@ class OpenAIAssistantsAdapter(BaseAdapter):
         output = self._extract_output(messages.data)
 
         # Extract tool calls from run steps
-        steps = client.beta.threads.runs.steps.list(
-            thread_id=thread.id, run_id=run.id
-        )
+        steps = client.beta.threads.runs.steps.list(thread_id=thread.id, run_id=run.id)
         tool_calls = self._extract_tool_calls(steps.data)
 
         # Token usage

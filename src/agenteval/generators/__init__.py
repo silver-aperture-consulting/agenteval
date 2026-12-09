@@ -10,6 +10,7 @@ Usage::
     suite = await from_docs("docs/", num_cases=20)
     adv_suite = await adversarial(num_cases=10, categories=["injection"])
 """
+
 from __future__ import annotations
 
 from agenteval.generators.adversarial import adversarial

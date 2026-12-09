@@ -1,4 +1,5 @@
 """ConversationEvaluator: evaluate multi-turn conversations against metrics."""
+
 from __future__ import annotations
 
 from agenteval.conversation.metrics import (
@@ -47,13 +48,9 @@ class ConversationEvaluator:
             if result.score is not None:
                 scored_values.append(result.score)
 
-        overall_score = (
-            sum(scored_values) / len(scored_values) if scored_values else None
-        )
+        overall_score = sum(scored_values) / len(scored_values) if scored_values else None
 
-        passed = all(
-            mr.passed is not False for mr in metric_results.values()
-        )
+        passed = all(mr.passed is not False for mr in metric_results.values())
 
         return ConversationResult(
             test_case=test_case,

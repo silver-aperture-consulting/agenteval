@@ -1,4 +1,5 @@
 """Agent safety benchmarks for agenteval."""
+
 from __future__ import annotations
 
 from agenteval.safety.benchmarks import SafetyBenchmark

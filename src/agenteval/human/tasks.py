@@ -1,4 +1,5 @@
 """EvaluationTask and TaskBatch models for human annotation workflows."""
+
 from __future__ import annotations
 
 import csv

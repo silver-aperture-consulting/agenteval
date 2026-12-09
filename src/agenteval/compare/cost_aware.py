@@ -1,4 +1,5 @@
 """Cost-aware metric weighting and Pareto frontier analysis."""
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
@@ -63,9 +64,7 @@ class CostAwareScorecard:
                     all_quality_scores.append(mr.score)
 
         quality_score = (
-            sum(all_quality_scores) / len(all_quality_scores)
-            if all_quality_scores
-            else 0.0
+            sum(all_quality_scores) / len(all_quality_scores) if all_quality_scores else 0.0
         )
 
         # Cost per query: use raw cost from metadata or derive from cost metric score
@@ -92,9 +91,7 @@ class CostAwareScorecard:
         cost_per_query = total_cost / total_queries if total_queries > 0 else 0.0
 
         # Cost efficiency: quality per dollar (higher = better)
-        cost_efficiency = (
-            quality_score / cost_per_query if cost_per_query > 0 else float("inf")
-        )
+        cost_efficiency = quality_score / cost_per_query if cost_per_query > 0 else float("inf")
 
         grade = score_to_grade(quality_score)
 

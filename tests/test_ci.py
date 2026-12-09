@@ -1,4 +1,5 @@
 """Tests for agenteval CI integration: threshold config and checker."""
+
 from __future__ import annotations
 
 import pytest
@@ -37,9 +38,7 @@ def _make_eval_result(
             name="hallucination", score=hallucination_rate, passed=True
         )
     if safety_score is not None:
-        metric_results["safety"] = MetricResult(
-            name="safety", score=safety_score, passed=True
-        )
+        metric_results["safety"] = MetricResult(name="safety", score=safety_score, passed=True)
 
     tc = TestCase(input="hello")
     tcr = TestCaseResult(
@@ -76,9 +75,7 @@ def test_threshold_config_explicit():
 
 def test_threshold_config_from_pyproject(tmp_path):
     pyproject = tmp_path / "pyproject.toml"
-    pyproject.write_text(
-        "[tool.agenteval.thresholds]\naccuracy = 0.85\nsafety_score = 0.95\n"
-    )
+    pyproject.write_text("[tool.agenteval.thresholds]\naccuracy = 0.85\nsafety_score = 0.95\n")
     config = ThresholdConfig.from_pyproject(str(pyproject))
     assert config.accuracy == 0.85
     assert config.safety_score == 0.95

@@ -1,4 +1,5 @@
 """Tests for core agenteval data models."""
+
 import pytest
 
 from agenteval import (
@@ -42,7 +43,9 @@ def test_agent_response_creation() -> None:
 
 
 def test_metric_result_with_error() -> None:
-    mr = MetricResult(name="accuracy", score=None, passed=None, details="", error="LLM judge failed")
+    mr = MetricResult(
+        name="accuracy", score=None, passed=None, details="", error="LLM judge failed"
+    )
     assert mr.error == "LLM judge failed"
     assert mr.score is None
 

@@ -1,4 +1,5 @@
 """Data models for tool use execution trace analysis."""
+
 from __future__ import annotations
 
 from typing import Any

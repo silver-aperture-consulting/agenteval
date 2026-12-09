@@ -1,4 +1,5 @@
 """MarkdownReporter: generates a Markdown scorecard report."""
+
 from __future__ import annotations
 
 from agenteval.core.scorecard import METRIC_WEIGHTS, Scorecard
@@ -69,14 +70,10 @@ class MarkdownReporter(BaseReporter):
             lines += [f"## Failures ({failure_count})", ""]
             for i, tcr in enumerate(scorecard.failures, 1):
                 failed_metrics = [
-                    mr.name
-                    for mr in tcr.metric_results.values()
-                    if mr.passed is False
+                    mr.name for mr in tcr.metric_results.values() if mr.passed is False
                 ]
                 snippet = tcr.test_case.input[:80]
-                lines.append(
-                    f"{i}. `{snippet}` — failed: {', '.join(failed_metrics)}"
-                )
+                lines.append(f"{i}. `{snippet}` — failed: {', '.join(failed_metrics)}")
             lines.append("")
 
         return "\n".join(lines)

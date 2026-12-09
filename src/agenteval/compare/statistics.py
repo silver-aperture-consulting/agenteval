@@ -1,4 +1,5 @@
 """Statistical regression detection: bootstrap CI, Mann-Whitney U, Cohen's d."""
+
 from __future__ import annotations
 
 import math
@@ -179,12 +180,10 @@ class StatisticalComparison:
                 j += 1
             t = j - i
             if t > 1:
-                tie_term += t ** 3 - t
+                tie_term += t**3 - t
             i = j
 
-        sigma_u = math.sqrt(
-            n_a * n_b / 12.0 * (n + 1 - tie_term / (n * (n - 1)))
-        ) if n > 1 else 1.0
+        sigma_u = math.sqrt(n_a * n_b / 12.0 * (n + 1 - tie_term / (n * (n - 1)))) if n > 1 else 1.0
 
         if sigma_u == 0:
             p_value = 1.0
@@ -369,7 +368,9 @@ class StatisticalComparison:
                             mean_b=r.mean_b,
                             n_a=r.n_a,
                             n_b=r.n_b,
-                            recommendation="deploy" if r.recommendation == "deploy" else r.recommendation,
+                            recommendation="deploy"
+                            if r.recommendation == "deploy"
+                            else r.recommendation,
                             details=r.details,
                         )
                     break

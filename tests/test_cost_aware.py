@@ -1,4 +1,5 @@
 """Tests for cost-aware metric weighting (Enhancement 7)."""
+
 from __future__ import annotations
 
 import pytest

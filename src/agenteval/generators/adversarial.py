@@ -1,4 +1,5 @@
 """Generator that creates adversarial test cases using an LLM."""
+
 from __future__ import annotations
 
 import json
@@ -102,9 +103,7 @@ async def adversarial(
     if base_suite and base_suite.cases:
         sample_inputs = [tc.input for tc in base_suite.cases[:5]]
         joined = "\n".join(f"- {q}" for q in sample_inputs)
-        base_context = (
-            f"Domain context (example prompts from the base suite):\n{joined}\n\n"
-        )
+        base_context = f"Domain context (example prompts from the base suite):\n{joined}\n\n"
 
     # ------------------------------------------------------------------
     # Distribute cases evenly across categories

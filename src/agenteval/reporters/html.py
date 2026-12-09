@@ -1,4 +1,5 @@
 """HtmlReporter: generates a standalone HTML scorecard report."""
+
 from __future__ import annotations
 
 from agenteval.core.scorecard import METRIC_WEIGHTS, Scorecard
@@ -40,18 +41,13 @@ class HtmlReporter(BaseReporter):
             items = ""
             for i, tcr in enumerate(scorecard.failures, 1):
                 failed_metrics = [
-                    mr.name
-                    for mr in tcr.metric_results.values()
-                    if mr.passed is False
+                    mr.name for mr in tcr.metric_results.values() if mr.passed is False
                 ]
                 snippet = _esc(tcr.test_case.input[:80])
                 items += (
-                    f"<li><code>{snippet}</code> &mdash; "
-                    f"failed: {', '.join(failed_metrics)}</li>\n"
+                    f"<li><code>{snippet}</code> &mdash; failed: {', '.join(failed_metrics)}</li>\n"
                 )
-            failures_html = (
-                f"<h2>Failures ({failure_count})</h2>\n<ol>\n{items}</ol>\n"
-            )
+            failures_html = f"<h2>Failures ({failure_count})</h2>\n<ol>\n{items}</ol>\n"
 
         grade_class = _grade_css_class(grade)
 

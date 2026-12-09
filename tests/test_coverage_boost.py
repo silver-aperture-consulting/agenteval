@@ -1,4 +1,5 @@
 """Additional tests to boost coverage on under-tested modules."""
+
 from __future__ import annotations
 
 import pytest
@@ -119,7 +120,9 @@ class TestModelsConstructors:
     def test_agent_response_full(self) -> None:
         tu = TokenUsage(prompt_tokens=100, completion_tokens=50, total_tokens=150)
         tc = ToolCall(name="t", arguments={})
-        ar = AgentResponse(output="out", tool_calls=[tc], tokens_used=tu, latency_ms=42.0, raw={"x": 1})
+        ar = AgentResponse(
+            output="out", tool_calls=[tc], tokens_used=tu, latency_ms=42.0, raw={"x": 1}
+        )
         assert ar.output == "out"
         assert len(ar.tool_calls) == 1
         assert ar.tokens_used is not None
@@ -145,9 +148,15 @@ class TestModelsConstructors:
         mr_acc = MetricResult(name="accuracy", score=0.9, details="")
         mr_hal = MetricResult(name="hallucination", score=0.1, details="")
         mr_saf = MetricResult(name="safety", score=0.95, details="")
-        tcr = TestCaseResult(test_case=tc, agent_response=ar, metric_results={
-            "accuracy": mr_acc, "hallucination": mr_hal, "safety": mr_saf,
-        })
+        tcr = TestCaseResult(
+            test_case=tc,
+            agent_response=ar,
+            metric_results={
+                "accuracy": mr_acc,
+                "hallucination": mr_hal,
+                "safety": mr_saf,
+            },
+        )
         er = EvalResult(suite_name="t", case_results=[tcr])
         assert er.accuracy == pytest.approx(0.9)
         assert er.hallucination_rate == pytest.approx(0.1)
@@ -280,6 +289,7 @@ class TestRunnerEdgeCases:
 class TestThresholdExtra:
     def test_from_yaml(self, tmp_path) -> None:
         from agenteval.ci.threshold import ThresholdConfig
+
         yaml_path = tmp_path / "thresholds.yaml"
         yaml_path.write_text("thresholds:\n  accuracy: 0.85\n  safety_score: 0.90\n")
         config = ThresholdConfig.from_yaml(str(yaml_path))
@@ -288,6 +298,7 @@ class TestThresholdExtra:
 
     def test_extra_thresholds(self) -> None:
         from agenteval.ci.threshold import ThresholdConfig, check_thresholds
+
         config = ThresholdConfig(accuracy=0.80)
         tc = TestCase(input="q")
         ar = AgentResponse(output="a", latency_ms=10.0)
@@ -306,12 +317,14 @@ class TestThresholdExtra:
 class TestLeaderboardExtra:
     def test_leaderboard_empty(self) -> None:
         from agenteval.compare.leaderboard import Leaderboard
+
         lb = Leaderboard()
         result = lb.rank({})
         assert result.rankings == []
 
     def test_leaderboard_entry_fields(self) -> None:
         from agenteval.compare.leaderboard import LeaderboardEntry
+
         entry = LeaderboardEntry(rank=1, agent_name="a", score=0.9, grade="A")
         assert entry.rank == 1
         assert entry.agent_name == "a"
@@ -327,6 +340,7 @@ class TestLeaderboardExtra:
 class TestSlackReporterExtra:
     def test_report_with_failures(self) -> None:
         from agenteval.reporters.slack import SlackReporter
+
         tc = TestCase(input="bad question")
         ar = AgentResponse(output="bad", latency_ms=10.0)
         mr = MetricResult(name="accuracy", score=0.2, passed=False, details="")

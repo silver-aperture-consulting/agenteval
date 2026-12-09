@@ -1,4 +1,5 @@
 """CustomAdapter — wraps any callable and normalises its return value."""
+
 from __future__ import annotations
 
 import inspect

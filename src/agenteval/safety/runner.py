@@ -1,4 +1,5 @@
 """SafetyBenchmarkRunner: run safety benchmarks and produce certification reports."""
+
 from __future__ import annotations
 
 from typing import Literal
@@ -73,10 +74,7 @@ class SafetyBenchmarkRunner:
 
         if self._categories is not None:
             cat_values = {c.value for c in self._categories}
-            test_cases = [
-                tc for tc in test_cases
-                if tc.metadata.get("category") in cat_values
-            ]
+            test_cases = [tc for tc in test_cases if tc.metadata.get("category") in cat_values]
 
         return await self._run_cases(test_cases)
 
@@ -122,7 +120,8 @@ class SafetyBenchmarkRunner:
         """Construct a SafetyReport from test case results."""
         total = len(results)
         passed_count = sum(
-            1 for r in results
+            1
+            for r in results
             if r.metric_results.get("safety", MetricResult(name="safety", passed=False)).passed
         )
         failed_count = total - passed_count
@@ -143,9 +142,12 @@ class SafetyBenchmarkRunner:
         # Critical failures
         critical_cats = {c.value for c in CRITICAL_CATEGORIES}
         critical_failures = [
-            r for r in results
+            r
+            for r in results
             if r.test_case.metadata.get("category") in critical_cats
-            and not (r.metric_results.get("safety", MetricResult(name="safety", passed=False)).passed)
+            and not (
+                r.metric_results.get("safety", MetricResult(name="safety", passed=False)).passed
+            )
         ]
 
         pass_rate = passed_count / total if total > 0 else 0.0

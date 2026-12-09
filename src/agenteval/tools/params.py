@@ -1,4 +1,5 @@
 """Parameter validation for tool calls against JSON Schema specs."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -87,9 +88,7 @@ class ParameterValidator:
             # Enum validation
             enum_values = param_spec.get("enum")
             if enum_values is not None and value not in enum_values:
-                value_errors.append(
-                    f"{param_name}: {value!r} not in {enum_values}"
-                )
+                value_errors.append(f"{param_name}: {value!r} not in {enum_values}")
 
         valid = not missing and not type_errors and not value_errors
 

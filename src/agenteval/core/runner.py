@@ -1,4 +1,5 @@
 """Runner engine — orchestrates agent calls and metric evaluation."""
+
 from __future__ import annotations
 
 import asyncio
@@ -60,9 +61,7 @@ def _normalise_response(result: Any, latency_ms: float) -> AgentResponse:
             if isinstance(item, ToolCall):
                 tool_calls.append(item)
             elif isinstance(item, dict):
-                tool_calls.append(
-                    ToolCall(name=item["name"], arguments=item.get("arguments", {}))
-                )
+                tool_calls.append(ToolCall(name=item["name"], arguments=item.get("arguments", {})))
         tokens_raw = result.get("tokens_used")
         tokens_used: TokenUsage | None = None
         if isinstance(tokens_raw, TokenUsage):

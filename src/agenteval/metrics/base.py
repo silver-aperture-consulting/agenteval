@@ -1,4 +1,5 @@
 """BaseMetric abstract class for agenteval metrics."""
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod

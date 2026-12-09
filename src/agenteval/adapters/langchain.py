@@ -1,4 +1,5 @@
 """LangChainAdapter — wraps a LangChain agent executor."""
+
 from __future__ import annotations
 
 import time
@@ -7,9 +8,7 @@ from typing import Any
 try:
     import langchain  # noqa: F401
 except ImportError:
-    raise ImportError(
-        "LangChainAdapter requires LangChain. pip install langchain"
-    )
+    raise ImportError("LangChainAdapter requires LangChain. pip install langchain")
 
 from agenteval.adapters.base import BaseAdapter
 from agenteval.core.models import AgentResponse, ToolCall

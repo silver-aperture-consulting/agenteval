@@ -1,4 +1,5 @@
 """Scorecard: weighted grade computation and Rich display for EvalResult."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -95,10 +96,7 @@ class Scorecard:
         """Test cases where any metric has ``passed=False``."""
         result = []
         for tcr in self._result.case_results:
-            if any(
-                mr.passed is False
-                for mr in tcr.metric_results.values()
-            ):
+            if any(mr.passed is False for mr in tcr.metric_results.values()):
                 result.append(tcr)
         return result
 
@@ -171,9 +169,7 @@ class Scorecard:
         console.rule(f"[bold cyan]Scorecard — {suite_name}[/bold cyan]")
 
         # Summary row
-        score_str = (
-            f"{self.overall_score:.3f}" if self.overall_score is not None else "—"
-        )
+        score_str = f"{self.overall_score:.3f}" if self.overall_score is not None else "—"
         console.print(
             f"  Overall grade: [bold]{grade}[/bold]  "
             f"(score: {score_str})  |  "
@@ -220,13 +216,10 @@ class Scorecard:
             console.print(f"  [bold red]Failures ({failure_count}):[/bold red]")
             for i, tcr in enumerate(self.failures, 1):
                 failed_metrics = [
-                    mr.name
-                    for mr in tcr.metric_results.values()
-                    if mr.passed is False
+                    mr.name for mr in tcr.metric_results.values() if mr.passed is False
                 ]
                 console.print(
-                    f"  {i}. {tcr.test_case.input[:60]!r} — "
-                    f"failed: {', '.join(failed_metrics)}"
+                    f"  {i}. {tcr.test_case.input[:60]!r} — failed: {', '.join(failed_metrics)}"
                 )
             console.print()
 
@@ -260,6 +253,4 @@ class Scorecard:
 
             HtmlReporter().save(self, path)
         else:
-            raise ValueError(
-                f"Unsupported file extension {ext!r}. Supported: .json, .md, .html"
-            )
+            raise ValueError(f"Unsupported file extension {ext!r}. Supported: .json, .md, .html")

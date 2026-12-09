@@ -1,4 +1,5 @@
 """Tests for BaseMetric interface and Runner engine."""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -10,8 +11,10 @@ from agenteval.metrics.base import BaseMetric
 
 def make_echo_agent(text: str = "echo") -> Callable:
     """Agent that echoes back a fixed string."""
+
     def agent(input: str) -> AgentResponse:
         return AgentResponse(output=text, tool_calls=[], latency_ms=50.0)
+
     return agent
 
 
@@ -35,6 +38,7 @@ def test_runner_empty_suite():
 def test_runner_agent_exception():
     def bad_agent(input: str) -> AgentResponse:
         raise RuntimeError("agent crashed")
+
     suite = TestSuite(name="crash")
     suite.add(input="hello", expected_output="world")
     runner = Runner(agent=bad_agent, suite=suite, metrics=[])
@@ -49,8 +53,10 @@ def test_runner_with_metric():
         @property
         def name(self) -> str:
             return "always_pass"
+
         async def evaluate(self, tc, resp) -> MetricResult:
             return MetricResult(name="always_pass", score=1.0, passed=True, details="ok")
+
     suite = TestSuite(name="m")
     suite.add(input="x", expected_output="y")
     runner = Runner(agent=make_echo_agent(), suite=suite, metrics=[AlwaysPassMetric()])

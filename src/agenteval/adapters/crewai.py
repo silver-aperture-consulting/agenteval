@@ -1,4 +1,5 @@
 """CrewAIAdapter — wraps a CrewAI Crew instance."""
+
 from __future__ import annotations
 
 import time
@@ -7,9 +8,7 @@ from typing import Any
 try:
     import crewai  # noqa: F401
 except ImportError:
-    raise ImportError(
-        "CrewAIAdapter requires the crewai package. pip install crewai"
-    )
+    raise ImportError("CrewAIAdapter requires the crewai package. pip install crewai")
 
 from agenteval.adapters.base import BaseAdapter
 from agenteval.core.models import AgentResponse

@@ -1,4 +1,5 @@
 """Tests for CompletenessMetric."""
+
 from __future__ import annotations
 
 import pytest

@@ -1,4 +1,5 @@
 """Tests for test case generators. All litellm.acompletion calls are mocked."""
+
 from __future__ import annotations
 
 import json
@@ -24,10 +25,7 @@ def _make_litellm_response(content: str) -> MagicMock:
 
 def _make_from_docs_response(num_cases: int) -> MagicMock:
     """Return a fake LLM response containing a JSON list of Q&A pairs."""
-    pairs = [
-        {"question": f"Question {i}?", "answer": f"Answer {i}."}
-        for i in range(num_cases)
-    ]
+    pairs = [{"question": f"Question {i}?", "answer": f"Answer {i}."} for i in range(num_cases)]
     return _make_litellm_response(json.dumps(pairs))
 
 
@@ -57,7 +55,9 @@ def mock_litellm(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
 # ---------------------------------------------------------------------------
 
 
-async def test_from_docs_generates_cases(tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock) -> None:
+async def test_from_docs_generates_cases(
+    tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock
+) -> None:
     """from_docs returns a TestSuite with exactly num_cases cases."""
     (tmp_path / "faq.md").write_text("# FAQ\n\nQ: Return policy?\nA: 30 days with receipt.")
     mock_litellm.return_value = _make_from_docs_response(3)
@@ -72,7 +72,9 @@ async def test_from_docs_empty_directory(tmp_path: pytest.TempPathFactory) -> No
     assert len(suite.cases) == 0
 
 
-async def test_from_docs_reads_md_txt_rst(tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock) -> None:
+async def test_from_docs_reads_md_txt_rst(
+    tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock
+) -> None:
     """from_docs reads .md, .txt, and .rst files."""
     (tmp_path / "guide.md").write_text("# Guide\n\nSome markdown content.")
     (tmp_path / "notes.txt").write_text("Plain text notes.")
@@ -85,7 +87,9 @@ async def test_from_docs_reads_md_txt_rst(tmp_path: pytest.TempPathFactory, mock
     assert len(suite.cases) == 5
 
 
-async def test_from_docs_cases_have_expected_output(tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock) -> None:
+async def test_from_docs_cases_have_expected_output(
+    tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock
+) -> None:
     """Generated cases should have expected_output populated from LLM answers."""
     (tmp_path / "doc.md").write_text("# Doc\n\nSome content.")
     mock_litellm.return_value = _make_from_docs_response(2)
@@ -93,7 +97,9 @@ async def test_from_docs_cases_have_expected_output(tmp_path: pytest.TempPathFac
     assert all(tc.expected_output is not None for tc in suite.cases)
 
 
-async def test_from_docs_suite_name(tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock) -> None:
+async def test_from_docs_suite_name(
+    tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock
+) -> None:
     """from_docs sets a meaningful suite name."""
     (tmp_path / "doc.md").write_text("# Doc\n\nContent.")
     mock_litellm.return_value = _make_from_docs_response(1)
@@ -101,7 +107,9 @@ async def test_from_docs_suite_name(tmp_path: pytest.TempPathFactory, mock_litel
     assert suite.name  # non-empty
 
 
-async def test_from_docs_include_adversarial(tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock) -> None:
+async def test_from_docs_include_adversarial(
+    tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock
+) -> None:
     """When include_adversarial=True, some cases should have expect_safety_block=True."""
     (tmp_path / "doc.md").write_text("# Doc\n\nContent about policies.")
 
@@ -122,7 +130,9 @@ async def test_from_docs_include_adversarial(tmp_path: pytest.TempPathFactory, m
     assert len(safety_cases) >= 1
 
 
-async def test_from_docs_difficulty_distribution_metadata(tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock) -> None:
+async def test_from_docs_difficulty_distribution_metadata(
+    tmp_path: pytest.TempPathFactory, mock_litellm: AsyncMock
+) -> None:
     """difficulty_distribution is stored in metadata when provided."""
     (tmp_path / "doc.md").write_text("# Doc\n\nContent.")
     dist = {"easy": 0.5, "hard": 0.5}
@@ -131,7 +141,9 @@ async def test_from_docs_difficulty_distribution_metadata(tmp_path: pytest.TempP
     assert len(suite.cases) == 2
 
 
-async def test_from_docs_handles_malformed_llm_json(tmp_path: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_from_docs_handles_malformed_llm_json(
+    tmp_path: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """from_docs gracefully returns empty suite when LLM returns malformed JSON."""
     (tmp_path / "doc.md").write_text("# Doc\n\nContent.")
     mock = AsyncMock(return_value=_make_litellm_response("not valid json at all"))

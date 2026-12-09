@@ -1,4 +1,5 @@
 """Core Pydantic data models for agenteval."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -39,9 +40,7 @@ class TestSuite(BaseModel):
             with open(path, encoding="utf-8") as f:
                 data: list[dict[str, Any]] = yaml.safe_load(f)
         except FileNotFoundError:
-            raise FileNotFoundError(
-                f"Test suite YAML file not found: {path}"
-            ) from None
+            raise FileNotFoundError(f"Test suite YAML file not found: {path}") from None
         suite_name = name or path
         return cls.from_dict(data, name=suite_name)
 

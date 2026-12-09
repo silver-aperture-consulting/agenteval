@@ -1,4 +1,5 @@
 """JsonReporter: serialises a Scorecard to JSON."""
+
 from __future__ import annotations
 
 import json

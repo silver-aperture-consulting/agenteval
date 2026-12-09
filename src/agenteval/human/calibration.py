@@ -1,4 +1,5 @@
 """Calibration: compare human scores to automated metric scores."""
+
 from __future__ import annotations
 
 import math
@@ -50,10 +51,7 @@ class HumanAutoCalibrator:
         correlation = self._spearman_correlation(human_scores, auto_scores)
 
         # Agreement within tolerance
-        agree_count = sum(
-            1 for h, a in zip(human_scores, auto_scores)
-            if abs(h - a) <= tolerance
-        )
+        agree_count = sum(1 for h, a in zip(human_scores, auto_scores) if abs(h - a) <= tolerance)
         agreement = agree_count / n
 
         # Bias

@@ -1,4 +1,5 @@
 """Inter-annotator agreement metrics: Cohen's kappa, Krippendorff's alpha, percent agreement."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -125,7 +126,9 @@ class AgreementCalculator:
         # Build all coded values per item
         items_coded: list[list[int | float]] = []
         for i in range(n_items):
-            coded = [annotations[u][i] for u in range(len(annotations)) if annotations[u][i] is not None]
+            coded = [
+                annotations[u][i] for u in range(len(annotations)) if annotations[u][i] is not None
+            ]
             items_coded.append(coded)
 
         # Total number of pairable values

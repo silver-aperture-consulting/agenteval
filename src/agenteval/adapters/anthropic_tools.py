@@ -1,4 +1,5 @@
 """AnthropicToolsAdapter — wraps an Anthropic Messages API client."""
+
 from __future__ import annotations
 
 import time
@@ -7,9 +8,7 @@ from typing import Any
 try:
     import anthropic  # noqa: F401
 except ImportError:
-    raise ImportError(
-        "AnthropicToolsAdapter requires the anthropic package. pip install anthropic"
-    )
+    raise ImportError("AnthropicToolsAdapter requires the anthropic package. pip install anthropic")
 
 from agenteval.adapters.base import BaseAdapter
 from agenteval.core.models import AgentResponse, TokenUsage, ToolCall
@@ -56,9 +55,7 @@ class AnthropicToolsAdapter(BaseAdapter):
             if block.type == "text":
                 output += block.text
             elif block.type == "tool_use":
-                arguments: dict[str, Any] = (
-                    block.input if isinstance(block.input, dict) else {}
-                )
+                arguments: dict[str, Any] = block.input if isinstance(block.input, dict) else {}
                 tool_calls.append(ToolCall(name=block.name, arguments=arguments))
 
         tokens_used = self._extract_tokens(response.usage)

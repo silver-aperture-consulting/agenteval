@@ -1,4 +1,5 @@
 """Base adapter abstract class for agenteval."""
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod

@@ -1,4 +1,5 @@
 """Regression detection between baseline and current EvalResults."""
+
 from __future__ import annotations
 
 from agenteval.compare.ab_test import _is_lower_is_better, _metric_averages

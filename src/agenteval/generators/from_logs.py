@@ -1,4 +1,5 @@
 """Generate test suites from conversation logs."""
+
 from __future__ import annotations
 
 import json

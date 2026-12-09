@@ -1,4 +1,5 @@
 """Leaderboard: rank multiple agents on the same test suite."""
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict

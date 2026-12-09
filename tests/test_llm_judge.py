@@ -1,4 +1,5 @@
 """Tests for LLMJudge utility. All litellm.acompletion calls are mocked."""
+
 from __future__ import annotations
 
 import json
@@ -12,6 +13,7 @@ from agenteval.llm.judge import JudgeResponse, LLMJudge
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_litellm_response(content: str) -> MagicMock:
     """Build a fake litellm ModelResponse with a single choice."""
@@ -29,6 +31,7 @@ CANNED_JSON = json.dumps({"score": 0.85, "reasoning": "looks good"})
 # Fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture
 def mock_litellm(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
     """Patch litellm.acompletion to return a canned judge response."""
@@ -40,6 +43,7 @@ def mock_litellm(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
+
 
 async def test_judge_returns_parsed_response(mock_litellm: AsyncMock) -> None:
     judge = LLMJudge(config=EvalConfig())

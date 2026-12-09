@@ -21,6 +21,7 @@ Then run pytest with the ``--agent-eval`` flag:
 
     pytest --agent-eval
 """
+
 from __future__ import annotations
 
 import functools

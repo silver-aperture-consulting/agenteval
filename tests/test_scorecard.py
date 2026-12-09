@@ -1,4 +1,5 @@
 """Tests for Scorecard computation and display."""
+
 from __future__ import annotations
 
 import json
@@ -18,11 +19,14 @@ from agenteval.core.scorecard import MetricSummary, Scorecard
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _make_response() -> AgentResponse:
     return AgentResponse(output="answer", tool_calls=[], latency_ms=100.0)
 
 
-def _make_tcr(metric_scores: dict[str, float | None], metric_passed: dict[str, bool | None] | None = None) -> TestCaseResult:
+def _make_tcr(
+    metric_scores: dict[str, float | None], metric_passed: dict[str, bool | None] | None = None
+) -> TestCaseResult:
     tc = TestCase(input="q")
     resp = _make_response()
     if metric_passed is None:
@@ -49,6 +53,7 @@ def _make_eval_result(
 # ---------------------------------------------------------------------------
 # Grade calculation
 # ---------------------------------------------------------------------------
+
 
 class TestScorecardGradeCalculation:
     def test_grade_high_scores_gives_a_or_b(self) -> None:
@@ -128,6 +133,7 @@ class TestScorecardGradeCalculation:
 # Failures
 # ---------------------------------------------------------------------------
 
+
 class TestScorecardFailures:
     def test_failures_list_single(self) -> None:
         good_tcr = _make_tcr({"accuracy": 0.9}, {"accuracy": True})
@@ -170,6 +176,7 @@ class TestScorecardFailures:
 # Metric summary
 # ---------------------------------------------------------------------------
 
+
 class TestMetricSummary:
     def test_metric_summary_keys(self) -> None:
         tcr = _make_tcr({"accuracy": 0.8, "safety": 0.9})
@@ -205,6 +212,7 @@ class TestMetricSummary:
 # MetricSummary model
 # ---------------------------------------------------------------------------
 
+
 class TestMetricSummaryModel:
     def test_metric_summary_has_expected_fields(self) -> None:
         ms = MetricSummary(name="accuracy", mean=0.8, min=0.6, max=0.9, count=2)
@@ -218,6 +226,7 @@ class TestMetricSummaryModel:
 # ---------------------------------------------------------------------------
 # Empty result
 # ---------------------------------------------------------------------------
+
 
 class TestScorecardEmpty:
     def test_empty_result_grade_na(self) -> None:
@@ -242,6 +251,7 @@ class TestScorecardEmpty:
 # ---------------------------------------------------------------------------
 # Print / display
 # ---------------------------------------------------------------------------
+
 
 class TestScorecardPrint:
     def test_print_does_not_crash(self, capsys: pytest.CaptureFixture) -> None:
@@ -271,6 +281,7 @@ class TestScorecardPrint:
 # ---------------------------------------------------------------------------
 # Save
 # ---------------------------------------------------------------------------
+
 
 class TestScorecardSave:
     def test_save_json(self, tmp_path: pytest.TempPathFactory) -> None:

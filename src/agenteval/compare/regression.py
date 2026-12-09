@@ -1,4 +1,5 @@
 """Regression data model for A/B comparison."""
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict

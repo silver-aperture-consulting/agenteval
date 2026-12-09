@@ -1,4 +1,5 @@
 """CompletenessMetric: scores how many expected topics appear in the response."""
+
 from __future__ import annotations
 
 from agenteval.core.models import AgentResponse, MetricResult, TestCase
@@ -52,7 +53,9 @@ class CompletenessMetric(BaseMetric):
         # Check expected_output_contains
         if has_contains:
             if test_case.expected_output_contains is None:
-                raise ValueError("expected_output_contains must not be None when has_contains is True")
+                raise ValueError(
+                    "expected_output_contains must not be None when has_contains is True"
+                )
             contains_match = test_case.expected_output_contains.lower() in output_lower
             checks_total += 1
             checks_passed += 1 if contains_match else 0

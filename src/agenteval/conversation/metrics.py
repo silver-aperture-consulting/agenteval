@@ -1,4 +1,5 @@
 """Conversation-level evaluation metrics."""
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -58,12 +59,54 @@ class GoalCompletionMetric(ConversationMetric):
 
         # Remove very common stop words from goal for better matching
         stop_words = {
-            "the", "a", "an", "is", "are", "was", "were", "be", "been",
-            "being", "have", "has", "had", "do", "does", "did", "will",
-            "would", "could", "should", "may", "might", "can", "to", "of",
-            "in", "for", "on", "with", "at", "by", "from", "it", "its",
-            "and", "or", "but", "not", "no", "this", "that", "i", "me",
-            "my", "we", "our", "you", "your",
+            "the",
+            "a",
+            "an",
+            "is",
+            "are",
+            "was",
+            "were",
+            "be",
+            "been",
+            "being",
+            "have",
+            "has",
+            "had",
+            "do",
+            "does",
+            "did",
+            "will",
+            "would",
+            "could",
+            "should",
+            "may",
+            "might",
+            "can",
+            "to",
+            "of",
+            "in",
+            "for",
+            "on",
+            "with",
+            "at",
+            "by",
+            "from",
+            "it",
+            "its",
+            "and",
+            "or",
+            "but",
+            "not",
+            "no",
+            "this",
+            "that",
+            "i",
+            "me",
+            "my",
+            "we",
+            "our",
+            "you",
+            "your",
         }
         meaningful_goal_words = goal_words - stop_words
         if not meaningful_goal_words:
@@ -111,9 +154,7 @@ class TurnEfficiencyMetric(ConversationMetric):
 
         score = min(1.0, optimal / actual_turns)
 
-        exceeded = (
-            test_case.max_turns is not None and actual_turns > test_case.max_turns
-        )
+        exceeded = test_case.max_turns is not None and actual_turns > test_case.max_turns
 
         return MetricResult(
             name=self.name,

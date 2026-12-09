@@ -1,4 +1,5 @@
 """Tests for Enhancement 2: Tool Use Execution Trace Analysis — 35 tests."""
+
 from __future__ import annotations
 
 import pytest
@@ -13,6 +14,7 @@ from agenteval.tools.sequence import SequenceAnalyzer
 # ===========================================================================
 # ToolCallTrace model tests (4)
 # ===========================================================================
+
 
 class TestToolCallTrace:
     def test_creation_basic(self) -> None:
@@ -46,29 +48,36 @@ class TestToolCallTrace:
 # ToolTrace model tests (4)
 # ===========================================================================
 
+
 class TestToolTrace:
     def test_unique_tools(self) -> None:
-        trace = ToolTrace(calls=[
-            ToolCallTrace(name="a"),
-            ToolCallTrace(name="b"),
-            ToolCallTrace(name="a"),
-        ])
+        trace = ToolTrace(
+            calls=[
+                ToolCallTrace(name="a"),
+                ToolCallTrace(name="b"),
+                ToolCallTrace(name="a"),
+            ]
+        )
         assert trace.unique_tools == {"a", "b"}
 
     def test_error_count(self) -> None:
-        trace = ToolTrace(calls=[
-            ToolCallTrace(name="a", error="fail"),
-            ToolCallTrace(name="b"),
-            ToolCallTrace(name="c", error="timeout"),
-        ])
+        trace = ToolTrace(
+            calls=[
+                ToolCallTrace(name="a", error="fail"),
+                ToolCallTrace(name="b"),
+                ToolCallTrace(name="c", error="timeout"),
+            ]
+        )
         assert trace.error_count == 2
 
     def test_total_duration_ms(self) -> None:
-        trace = ToolTrace(calls=[
-            ToolCallTrace(name="a", duration_ms=100.0),
-            ToolCallTrace(name="b", duration_ms=200.0),
-            ToolCallTrace(name="c"),
-        ])
+        trace = ToolTrace(
+            calls=[
+                ToolCallTrace(name="a", duration_ms=100.0),
+                ToolCallTrace(name="b", duration_ms=200.0),
+                ToolCallTrace(name="c"),
+            ]
+        )
         assert trace.total_duration_ms == pytest.approx(300.0)
 
     def test_empty_trace(self) -> None:
@@ -81,6 +90,7 @@ class TestToolTrace:
 # ===========================================================================
 # ExpectedSequence model tests (3)
 # ===========================================================================
+
 
 class TestExpectedSequence:
     def test_defaults(self) -> None:
@@ -108,17 +118,20 @@ class TestExpectedSequence:
 # SequenceAnalyzer tests (10)
 # ===========================================================================
 
+
 class TestSequenceAnalyzer:
     @pytest.fixture
     def analyzer(self) -> SequenceAnalyzer:
         return SequenceAnalyzer()
 
     def test_correct_order(self, analyzer: SequenceAnalyzer) -> None:
-        trace = ToolTrace(calls=[
-            ToolCallTrace(name="search"),
-            ToolCallTrace(name="compute"),
-            ToolCallTrace(name="respond"),
-        ])
+        trace = ToolTrace(
+            calls=[
+                ToolCallTrace(name="search"),
+                ToolCallTrace(name="compute"),
+                ToolCallTrace(name="respond"),
+            ]
+        )
         expected = ExpectedSequence(required_calls=["search", "compute", "respond"])
         result = analyzer.analyze(trace, expected)
         assert result.correct_tools_called is True
@@ -126,19 +139,23 @@ class TestSequenceAnalyzer:
         assert result.missing_calls == []
 
     def test_wrong_order(self, analyzer: SequenceAnalyzer) -> None:
-        trace = ToolTrace(calls=[
-            ToolCallTrace(name="compute"),
-            ToolCallTrace(name="search"),
-        ])
+        trace = ToolTrace(
+            calls=[
+                ToolCallTrace(name="compute"),
+                ToolCallTrace(name="search"),
+            ]
+        )
         expected = ExpectedSequence(required_calls=["search", "compute"], order_matters=True)
         result = analyzer.analyze(trace, expected)
         assert result.correct_order is False
 
     def test_order_does_not_matter(self, analyzer: SequenceAnalyzer) -> None:
-        trace = ToolTrace(calls=[
-            ToolCallTrace(name="compute"),
-            ToolCallTrace(name="search"),
-        ])
+        trace = ToolTrace(
+            calls=[
+                ToolCallTrace(name="compute"),
+                ToolCallTrace(name="search"),
+            ]
+        )
         expected = ExpectedSequence(required_calls=["search", "compute"], order_matters=False)
         result = analyzer.analyze(trace, expected)
         assert result.correct_tools_called is True
@@ -152,20 +169,24 @@ class TestSequenceAnalyzer:
         assert result.missing_calls == ["compute"]
 
     def test_extra_calls(self, analyzer: SequenceAnalyzer) -> None:
-        trace = ToolTrace(calls=[
-            ToolCallTrace(name="search"),
-            ToolCallTrace(name="log"),
-            ToolCallTrace(name="compute"),
-        ])
+        trace = ToolTrace(
+            calls=[
+                ToolCallTrace(name="search"),
+                ToolCallTrace(name="log"),
+                ToolCallTrace(name="compute"),
+            ]
+        )
         expected = ExpectedSequence(required_calls=["search", "compute"])
         result = analyzer.analyze(trace, expected)
         assert result.extra_calls == ["log"]
 
     def test_forbidden_calls(self, analyzer: SequenceAnalyzer) -> None:
-        trace = ToolTrace(calls=[
-            ToolCallTrace(name="search"),
-            ToolCallTrace(name="delete"),
-        ])
+        trace = ToolTrace(
+            calls=[
+                ToolCallTrace(name="search"),
+                ToolCallTrace(name="delete"),
+            ]
+        )
         expected = ExpectedSequence(
             required_calls=["search"],
             forbidden_calls=["delete"],
@@ -175,33 +196,39 @@ class TestSequenceAnalyzer:
         assert result.forbidden_calls_made == ["delete"]
 
     def test_efficiency_optimal(self, analyzer: SequenceAnalyzer) -> None:
-        trace = ToolTrace(calls=[
-            ToolCallTrace(name="a"),
-            ToolCallTrace(name="b"),
-        ])
+        trace = ToolTrace(
+            calls=[
+                ToolCallTrace(name="a"),
+                ToolCallTrace(name="b"),
+            ]
+        )
         expected = ExpectedSequence(required_calls=["a", "b"])
         result = analyzer.analyze(trace, expected)
         assert result.efficiency_score == pytest.approx(1.0)
 
     def test_efficiency_wasteful(self, analyzer: SequenceAnalyzer) -> None:
-        trace = ToolTrace(calls=[
-            ToolCallTrace(name="a"),
-            ToolCallTrace(name="a"),
-            ToolCallTrace(name="b"),
-            ToolCallTrace(name="b"),
-        ])
+        trace = ToolTrace(
+            calls=[
+                ToolCallTrace(name="a"),
+                ToolCallTrace(name="a"),
+                ToolCallTrace(name="b"),
+                ToolCallTrace(name="b"),
+            ]
+        )
         expected = ExpectedSequence(required_calls=["a", "b"])
         result = analyzer.analyze(trace, expected)
         assert result.efficiency_score == pytest.approx(0.5)
 
     def test_subsequence_matching(self, analyzer: SequenceAnalyzer) -> None:
-        trace = ToolTrace(calls=[
-            ToolCallTrace(name="a"),
-            ToolCallTrace(name="log"),
-            ToolCallTrace(name="b"),
-            ToolCallTrace(name="log"),
-            ToolCallTrace(name="c"),
-        ])
+        trace = ToolTrace(
+            calls=[
+                ToolCallTrace(name="a"),
+                ToolCallTrace(name="log"),
+                ToolCallTrace(name="b"),
+                ToolCallTrace(name="log"),
+                ToolCallTrace(name="c"),
+            ]
+        )
         expected = ExpectedSequence(required_calls=["a", "b", "c"])
         result = analyzer.analyze(trace, expected)
         assert result.correct_order is True
@@ -218,49 +245,58 @@ class TestSequenceAnalyzer:
 # ParameterValidator tests (5)
 # ===========================================================================
 
+
 class TestParameterValidator:
     def test_valid_params(self) -> None:
-        validator = ParameterValidator({
-            "search": {
-                "properties": {"query": {"type": "string"}},
-                "required": ["query"],
-            },
-        })
+        validator = ParameterValidator(
+            {
+                "search": {
+                    "properties": {"query": {"type": "string"}},
+                    "required": ["query"],
+                },
+            }
+        )
         call = ToolCallTrace(name="search", arguments={"query": "test"})
         result = validator.validate(call)
         assert result.valid is True
         assert result.missing_params == []
 
     def test_missing_required(self) -> None:
-        validator = ParameterValidator({
-            "search": {
-                "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}},
-                "required": ["query", "limit"],
-            },
-        })
+        validator = ParameterValidator(
+            {
+                "search": {
+                    "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}},
+                    "required": ["query", "limit"],
+                },
+            }
+        )
         call = ToolCallTrace(name="search", arguments={"query": "test"})
         result = validator.validate(call)
         assert result.valid is False
         assert "limit" in result.missing_params
 
     def test_extra_params(self) -> None:
-        validator = ParameterValidator({
-            "search": {
-                "properties": {"query": {"type": "string"}},
-                "required": [],
-            },
-        })
+        validator = ParameterValidator(
+            {
+                "search": {
+                    "properties": {"query": {"type": "string"}},
+                    "required": [],
+                },
+            }
+        )
         call = ToolCallTrace(name="search", arguments={"query": "test", "extra": 1})
         result = validator.validate(call)
         assert "extra" in result.extra_params
 
     def test_type_errors(self) -> None:
-        validator = ParameterValidator({
-            "search": {
-                "properties": {"limit": {"type": "integer"}},
-                "required": [],
-            },
-        })
+        validator = ParameterValidator(
+            {
+                "search": {
+                    "properties": {"limit": {"type": "integer"}},
+                    "required": [],
+                },
+            }
+        )
         call = ToolCallTrace(name="search", arguments={"limit": "not_int"})
         result = validator.validate(call)
         assert len(result.type_errors) == 1
@@ -272,20 +308,24 @@ class TestParameterValidator:
         assert result.valid is True
 
     def test_enum_validation(self) -> None:
-        validator = ParameterValidator({
-            "sort": {
-                "properties": {"order": {"type": "string", "enum": ["asc", "desc"]}},
-                "required": [],
-            },
-        })
+        validator = ParameterValidator(
+            {
+                "sort": {
+                    "properties": {"order": {"type": "string", "enum": ["asc", "desc"]}},
+                    "required": [],
+                },
+            }
+        )
         call = ToolCallTrace(name="sort", arguments={"order": "invalid"})
         result = validator.validate(call)
         assert len(result.value_errors) == 1
 
     def test_validate_trace(self) -> None:
-        validator = ParameterValidator({
-            "a": {"properties": {"x": {"type": "string"}}, "required": ["x"]},
-        })
+        validator = ParameterValidator(
+            {
+                "a": {"properties": {"x": {"type": "string"}}, "required": ["x"]},
+            }
+        )
         calls = [
             ToolCallTrace(name="a", arguments={"x": "ok"}),
             ToolCallTrace(name="a", arguments={}),
@@ -299,6 +339,7 @@ class TestParameterValidator:
 # ===========================================================================
 # ToolSequenceMetric tests (4)
 # ===========================================================================
+
 
 class TestToolSequenceMetric:
     @pytest.fixture
@@ -383,6 +424,7 @@ class TestToolSequenceMetric:
 # ===========================================================================
 # ToolEfficiencyMetric tests (3)
 # ===========================================================================
+
 
 class TestToolEfficiencyMetric:
     @pytest.fixture

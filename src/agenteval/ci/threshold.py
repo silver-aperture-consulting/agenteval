@@ -1,4 +1,5 @@
 """Threshold configuration and violation checking for CI/CD gates."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -47,13 +48,9 @@ class ThresholdConfig(BaseModel):
             with open(path, "rb") as f:
                 data: dict[str, Any] = tomllib.load(f)
         except FileNotFoundError:
-            raise FileNotFoundError(
-                f"Threshold config file not found: {path}"
-            ) from None
+            raise FileNotFoundError(f"Threshold config file not found: {path}") from None
 
-        thresholds: dict[str, Any] = (
-            data.get("tool", {}).get("agenteval", {}).get("thresholds", {})
-        )
+        thresholds: dict[str, Any] = data.get("tool", {}).get("agenteval", {}).get("thresholds", {})
         return cls(**thresholds)
 
     @classmethod
@@ -65,9 +62,7 @@ class ThresholdConfig(BaseModel):
             with open(path, encoding="utf-8") as f:
                 data: dict[str, Any] = yaml.safe_load(f) or {}
         except FileNotFoundError:
-            raise FileNotFoundError(
-                f"Threshold config file not found: {path}"
-            ) from None
+            raise FileNotFoundError(f"Threshold config file not found: {path}") from None
 
         thresholds: dict[str, Any] = data.get("thresholds", data)
         return cls(**thresholds)
@@ -106,9 +101,7 @@ def check_thresholds(
                     metric=metric_name,
                     expected=threshold,
                     actual=actual,
-                    message=(
-                        f"{metric_name} is {actual:.4f}, below threshold {threshold:.4f}"
-                    ),
+                    message=(f"{metric_name} is {actual:.4f}, below threshold {threshold:.4f}"),
                 )
             )
 

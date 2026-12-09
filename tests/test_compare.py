@@ -1,4 +1,5 @@
 """Tests for A/B comparison and regression detection."""
+
 from __future__ import annotations
 
 import pytest
@@ -198,7 +199,9 @@ class TestCompareIdentical:
         a = make_eval_result(accuracy=0.80)
         comp = compare(a, a)
         verdict_lower = comp.verdict.lower()
-        assert "same" in verdict_lower or "no change" in verdict_lower or "unchanged" in verdict_lower
+        assert (
+            "same" in verdict_lower or "no change" in verdict_lower or "unchanged" in verdict_lower
+        )
 
     def test_identical_all_metrics_in_unchanged(self) -> None:
         a = make_eval_result(accuracy=0.80, safety=0.90)
@@ -330,9 +333,7 @@ class TestDetectRegressions:
     def test_multiple_regressions(self) -> None:
         baseline = make_eval_result(accuracy=0.90, safety=0.95)
         current = make_eval_result(accuracy=0.80, safety=0.80)
-        regs = detect_regressions(
-            baseline, current, thresholds={"accuracy": 0.05, "safety": 0.05}
-        )
+        regs = detect_regressions(baseline, current, thresholds={"accuracy": 0.05, "safety": 0.05})
         metrics = {r.metric for r in regs}
         assert "accuracy" in metrics
         assert "safety" in metrics

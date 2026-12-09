@@ -1,4 +1,5 @@
 """Sequence analysis for tool call traces."""
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict

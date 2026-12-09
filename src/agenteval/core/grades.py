@@ -1,4 +1,5 @@
 """Shared grade thresholds and conversion utilities."""
+
 from __future__ import annotations
 
 # ---------------------------------------------------------------------------

@@ -1,5 +1,6 @@
 """Tests for all audit fixes: runner normalisation, async context, adapters,
 reporters, leaderboard, generators, grades, and dead-code removal."""
+
 from __future__ import annotations
 
 import asyncio
@@ -28,7 +29,9 @@ def _make_response() -> AgentResponse:
     return AgentResponse(output="answer", tool_calls=[], latency_ms=50.0)
 
 
-def _make_tcr(scores: dict[str, float], passed: dict[str, bool | None] | None = None) -> TestCaseResult:
+def _make_tcr(
+    scores: dict[str, float], passed: dict[str, bool | None] | None = None
+) -> TestCaseResult:
     tc = TestCase(input="q")
     resp = _make_response()
     passed = passed or {}
@@ -103,6 +106,7 @@ class TestNormaliseResponse:
 class TestRunnerAsyncContext:
     def test_run_inside_async_function(self) -> None:
         """Runner.run() must not crash when called from within an async function."""
+
         def agent(prompt: str) -> str:
             return "ok"
 
@@ -146,6 +150,7 @@ class TestCrewAIAdapter:
     def test_crewai_adapter_mocked(self) -> None:
         # Can't import crewai, but test the adapter logic via mock
         import sys
+
         mock_crewai = MagicMock()
         sys.modules["crewai"] = mock_crewai
 
@@ -460,6 +465,7 @@ class TestEvalResultGradeScale:
 class TestComparisonResultCleanup:
     def test_no_metric_details_field(self) -> None:
         from agenteval.compare.ab_test import ComparisonResult
+
         cr = ComparisonResult(improved=["a"], regressed=[], unchanged=[], verdict="ok")
         assert not hasattr(cr, "_metric_details") or "_metric_details" not in cr.model_fields
 
@@ -516,6 +522,7 @@ class TestExpectedOutputContains:
 class TestAutoGenAdapter:
     def test_autogen_adapter_mocked(self) -> None:
         import sys
+
         mock_autogen = MagicMock()
         sys.modules["autogen"] = mock_autogen
 
@@ -548,7 +555,11 @@ class TestCompareMissingMetrics:
         r2 = _make_eval_result([_make_tcr({"accuracy": 0.8, "safety": 0.9})], name="s")
         comp = compare(r1, r2)
         # accuracy appears in both → should be classified
-        assert "accuracy" in comp.regressed or "accuracy" in comp.improved or "accuracy" in comp.unchanged
+        assert (
+            "accuracy" in comp.regressed
+            or "accuracy" in comp.improved
+            or "accuracy" in comp.unchanged
+        )
         # safety only in r2 → skipped per implementation
         assert "safety" not in comp.improved + comp.regressed + comp.unchanged
 

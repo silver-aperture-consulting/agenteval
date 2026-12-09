@@ -1,4 +1,5 @@
 """Tests for agenteval.adapters — custom, langchain, openai, anthropic."""
+
 from __future__ import annotations
 
 import sys
@@ -11,6 +12,7 @@ from agenteval.core.models import AgentResponse, ToolCall
 # ---------------------------------------------------------------------------
 # CustomAdapter
 # ---------------------------------------------------------------------------
+
 
 class TestCustomAdapterStringReturn:
     async def test_string_return(self):
@@ -144,6 +146,7 @@ class TestCustomAdapterStringReturn:
 # BaseAdapter
 # ---------------------------------------------------------------------------
 
+
 class TestBaseAdapter:
     def test_base_adapter_is_abstract(self):
         import inspect
@@ -173,6 +176,7 @@ class TestBaseAdapter:
 # LangChainAdapter — import error
 # ---------------------------------------------------------------------------
 
+
 class TestLangChainAdapterImportError:
     def test_raises_import_error_when_langchain_missing(self, monkeypatch):
         # Remove langchain from sys.modules and block import
@@ -184,6 +188,7 @@ class TestLangChainAdapterImportError:
 
         with pytest.raises(ImportError, match="pip install langchain"):
             from agenteval.adapters.langchain import LangChainAdapter
+
             LangChainAdapter(agent=MagicMock())
 
     def test_import_error_message_contains_package_name(self, monkeypatch):
@@ -194,6 +199,7 @@ class TestLangChainAdapterImportError:
 
         with pytest.raises(ImportError) as exc_info:
             from agenteval.adapters.langchain import LangChainAdapter
+
             LangChainAdapter(agent=MagicMock())
 
         assert "langchain" in str(exc_info.value).lower()
@@ -202,6 +208,7 @@ class TestLangChainAdapterImportError:
 # ---------------------------------------------------------------------------
 # LangChainAdapter — with mock
 # ---------------------------------------------------------------------------
+
 
 class TestLangChainAdapterMapping:
     async def test_maps_string_output(self):
@@ -319,6 +326,7 @@ class TestLangChainAdapterMapping:
 # OpenAIAssistantsAdapter — import error
 # ---------------------------------------------------------------------------
 
+
 class TestOpenAIAssistantsAdapterImportError:
     def test_raises_import_error_when_openai_missing(self, monkeypatch):
         monkeypatch.setitem(sys.modules, "openai", None)  # type: ignore[arg-type]
@@ -328,12 +336,14 @@ class TestOpenAIAssistantsAdapterImportError:
 
         with pytest.raises(ImportError, match="pip install openai"):
             from agenteval.adapters.openai_assistants import OpenAIAssistantsAdapter
+
             OpenAIAssistantsAdapter(client=MagicMock(), assistant_id="asst_123")
 
 
 # ---------------------------------------------------------------------------
 # OpenAIAssistantsAdapter — with mock
 # ---------------------------------------------------------------------------
+
 
 class TestOpenAIAssistantsAdapterMapping:
     async def test_maps_message_to_output(self):
@@ -487,6 +497,7 @@ class TestOpenAIAssistantsAdapterMapping:
 # AnthropicToolsAdapter — import error
 # ---------------------------------------------------------------------------
 
+
 class TestAnthropicToolsAdapterImportError:
     def test_raises_import_error_when_anthropic_missing(self, monkeypatch):
         monkeypatch.setitem(sys.modules, "anthropic", None)  # type: ignore[arg-type]
@@ -496,14 +507,14 @@ class TestAnthropicToolsAdapterImportError:
 
         with pytest.raises(ImportError, match="pip install anthropic"):
             from agenteval.adapters.anthropic_tools import AnthropicToolsAdapter
-            AnthropicToolsAdapter(
-                client=MagicMock(), model="claude-3-opus-20240229", tools=[]
-            )
+
+            AnthropicToolsAdapter(client=MagicMock(), model="claude-3-opus-20240229", tools=[])
 
 
 # ---------------------------------------------------------------------------
 # AnthropicToolsAdapter — with mock
 # ---------------------------------------------------------------------------
+
 
 class TestAnthropicToolsAdapterMapping:
     async def test_maps_text_content_to_output(self):
@@ -665,6 +676,7 @@ class TestAnthropicToolsAdapterMapping:
 # ---------------------------------------------------------------------------
 # __init__ exports
 # ---------------------------------------------------------------------------
+
 
 class TestAdaptersInit:
     def test_all_adapters_exported(self):

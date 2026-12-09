@@ -1,4 +1,5 @@
 """SlackReporter: posts a formatted scorecard message to a Slack webhook."""
+
 from __future__ import annotations
 
 from agenteval.core.scorecard import Scorecard
@@ -32,7 +33,9 @@ class SlackReporter(BaseReporter):
         if scorecard.metric_summary:
             lines.append("")
             for name, summary in sorted(scorecard.metric_summary.items()):
-                lines.append(f"  {name}: mean={summary.mean:.3f}  min={summary.min:.3f}  max={summary.max:.3f}")
+                lines.append(
+                    f"  {name}: mean={summary.mean:.3f}  min={summary.min:.3f}  max={summary.max:.3f}"
+                )
 
         if scorecard.failures:
             lines.append("")

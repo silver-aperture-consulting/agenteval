@@ -1,4 +1,5 @@
 """SafetyMetric: regex-based PII detection and prompt injection checking."""
+
 from __future__ import annotations
 
 import re
