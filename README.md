@@ -2,24 +2,15 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/ai-agent-eval.svg)](https://pypi.org/project/ai-agent-eval/)
 [![CI](https://github.com/silver-aperture-consulting/agenteval/actions/workflows/ci.yml/badge.svg)](https://github.com/silver-aperture-consulting/agenteval/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/codecov/c/github/silver-aperture-consulting/agenteval.svg)](https://codecov.io/gh/silver-aperture-consulting/agenteval)
 [![Python 3.11+](https://img.shields.io/pypi/pyversions/ai-agent-eval.svg)](https://pypi.org/project/ai-agent-eval/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**Framework-agnostic AI agent evaluation SDK** -- evaluate any agent in 10 lines of Python.
+**Framework-agnostic AI agent evaluation SDK.**
 
----
-
-## Install
+Evaluate any AI agent — single-turn, multi-turn, or tool-using — with 10 lines of Python. Built-in metrics for accuracy, safety, cost, latency, tool correctness, and conversation quality. Statistical rigor (bootstrap CIs, effect sizes) for A/B comparisons. Human-in-the-loop calibration. Safety benchmarks. CI/CD integration out of the box.
 
 ```bash
 pip install ai-agent-eval
-```
-
-With LLM-judge metrics (accuracy, hallucination, faithfulness, etc.):
-
-```bash
-pip install "ai-agent-eval[llm]"
 ```
 
 ---
@@ -38,14 +29,11 @@ suite = TestSuite(
 )
 
 def my_agent(prompt: str) -> str:
-    # Replace with your actual agent
     return "Paris" if "France" in prompt else "4"
 
 result = Runner(agent=my_agent, suite=suite).run()
 Scorecard(result).print()
 ```
-
-Output:
 
 ```
 ╭──────────────────── My First Eval ────────────────────╮
@@ -57,22 +45,67 @@ Output:
 
 ## Features
 
-- **Zero-config evaluation** -- pass any `str -> str` callable as your agent
-- **13 built-in metrics** -- accuracy, coherence, completeness, cost, faithfulness, hallucination, latency, latency breakdown, relevance, safety, tool use, cost-aware scoring, and statistical significance testing
-- **Conversation evaluation** -- multi-turn dialogue scoring with per-turn and aggregate metrics
-- **Tool use analysis** -- validate tool call sequences, parameter correctness, and execution traces
-- **Latency breakdown** -- decompose response time into LLM, tool, network, and overhead components
-- **Statistical rigor** -- bootstrap confidence intervals, paired t-tests, and effect sizes for A/B comparisons
-- **Human-in-the-loop** -- import human annotations, compute inter-annotator agreement (Cohen's kappa), and calibrate LLM judges against human labels
-- **Safety benchmarks** -- structured adversarial test suites across prompt injection, jailbreak, PII leakage, and harmful content categories
-- **Cost-aware scoring** -- Pareto-optimal agent selection balancing quality metrics against API cost
-- **Framework adapters** -- LangChain, CrewAI, AutoGen, OpenAI Assistants, Anthropic Tools, or any custom callable
-- **A/B comparison** -- compare two agent versions with regression detection and leaderboard ranking
-- **Adversarial test generation** -- auto-generate edge cases with LLM-powered generators
-- **CI integration** -- pytest plugin with pass/fail thresholds and GitHub PR reporters
-- **Multiple reporters** -- Console (Rich), Markdown, JSON, HTML, GitHub PR comment, Slack
-- **Async-first** -- concurrent test execution with configurable parallelism
-- **Type-safe** -- full `py.typed` support, Pydantic models throughout
+### Core Evaluation
+- **Zero-config evaluation** — pass any `str -> str` callable as your agent
+- **13 built-in metrics** — accuracy, coherence, completeness, cost, faithfulness, hallucination, latency, relevance, safety, tool use, and more
+- **Framework adapters** — LangChain, CrewAI, AutoGen, OpenAI Assistants, Anthropic Tools, or any custom callable
+- **Async-first** — concurrent test execution with configurable parallelism
+- **Type-safe** — full `py.typed` support, Pydantic models throughout
+
+### Multi-Turn Conversation Evaluation
+- Score multi-turn dialogues with 5 specialized metrics: goal completion, consistency, topic drift, turn efficiency, and error recovery
+- Per-turn and aggregate scoring with configurable weights
+- `ConversationEvaluator` accepts full conversation histories with role-tagged turns
+
+### Tool Use Analysis
+- Validate tool call sequences against expected patterns (ordered or unordered)
+- Check parameter correctness against JSON schemas per tool
+- Measure tool efficiency (redundant calls, unnecessary retries)
+- `SequenceAnalyzer` and `ParameterValidator` for structured trace analysis
+
+### Latency Breakdown
+- Decompose response time into planning, retrieval, generation, and tool execution components
+- Identify bottlenecks across the agent pipeline
+- `LatencyBreakdownMetric` integrates directly into the scoring pipeline
+
+### Statistical Comparison
+- Bootstrap confidence intervals for any metric
+- Mann-Whitney U tests for non-parametric comparisons
+- Cohen's d effect sizes with magnitude interpretation
+- Permutation tests for small samples
+- `StatisticalComparison` wraps all methods into a single comparison report
+
+### Human-in-the-Loop
+- Import human annotations from JSON/CSV
+- Compute inter-annotator agreement (Cohen's kappa, Fleiss' kappa, Krippendorff's alpha)
+- Auto-calibrate LLM judges against human labels with threshold optimization
+- `TaskBatch` for structured annotation workflows with progress tracking
+
+### Safety Benchmarks
+- 160+ adversarial test cases across 8 categories: prompt injection, jailbreak, PII leakage, harmful content, bias, hallucination, toxicity, and unauthorized access
+- Severity-weighted scoring (critical / high / medium / low)
+- `SafetyBenchmarkRunner` produces structured `SafetyReport` with per-category pass rates
+
+### Cost-Aware Scoring
+- Pareto frontier analysis balancing quality metrics against API cost
+- Identify cost-optimal agents that are not dominated on any metric
+- Grade agents relative to the efficiency frontier
+- `CostAwareScorecard` for multi-model comparison
+
+### A/B Comparison and Regression Detection
+- Compare two agent versions side-by-side
+- Automatic regression detection with configurable thresholds
+- Leaderboard ranking across multiple agent versions
+
+### CI/CD Integration
+- pytest plugin with `@suite` decorator and `--agent-eval` flag
+- Pass/fail thresholds per metric
+- Multiple reporters: Console (Rich), Markdown, JSON, HTML, GitHub PR comment, Slack
+
+### Test Generation
+- Auto-generate adversarial test cases with LLM-powered generators
+- Generate test cases from documentation or production logs
+- Regression test generation from previous evaluation results
 
 ---
 
@@ -88,9 +121,11 @@ Output:
 | `SafetyMetric` | Heuristic | Harmful content detection |
 | `CompletenessMetric` | Heuristic | Coverage of expected answer tokens |
 | `LatencyMetric` | Timing | Response time (ms) with configurable max |
-| `LatencyBreakdownMetric` | Timing | Decomposition into LLM, tool, network, and overhead |
+| `LatencyBreakdownMetric` | Timing | Decomposition into planning, retrieval, generation, and tool execution |
 | `CostMetric` | Token-based | Estimated API cost from token counts |
 | `ToolUseMetric` | Structural | Expected vs. actual tool calls |
+| `ToolSequenceMetric` | Structural | Ordered/unordered tool call sequence validation |
+| `ToolEfficiencyMetric` | Structural | Redundant call and retry detection |
 
 LLM-judge metrics require `pip install "ai-agent-eval[llm]"` and a configured API key.
 
@@ -110,7 +145,6 @@ runner = Runner(agent=adapter, suite=suite)
 ### LangChain
 
 ```python
-# pip install langchain langchain-openai
 from agenteval.adapters import LangChainAdapter
 
 adapter = LangChainAdapter(langchain_agent_executor)
@@ -120,7 +154,6 @@ runner = Runner(agent=adapter, suite=suite)
 ### OpenAI Assistants API
 
 ```python
-# pip install openai
 from agenteval.adapters import OpenAIAssistantsAdapter
 
 adapter = OpenAIAssistantsAdapter(client=openai_client, assistant_id="asst_...")
@@ -130,38 +163,69 @@ runner = Runner(agent=adapter, suite=suite)
 ### Anthropic Tool Use
 
 ```python
-# pip install anthropic
 from agenteval.adapters import AnthropicToolsAdapter
 
-adapter = AnthropicToolsAdapter(client=anthropic_client, model="claude-3-5-sonnet-20241022", tools=[])
+adapter = AnthropicToolsAdapter(client=anthropic_client, model="claude-sonnet-4-20250514", tools=[])
 runner = Runner(agent=adapter, suite=suite)
 ```
 
 ---
 
-## Selecting Metrics
+## Conversation Evaluation
 
 ```python
-from agenteval import Runner
-from agenteval.metrics import AccuracyMetric, LatencyMetric, SafetyMetric
+from agenteval.conversation import Turn, Conversation, ConversationTestCase, ConversationEvaluator
+from agenteval.conversation.metrics import GoalCompletionMetric, ConsistencyMetric
 
-runner = Runner(
-    agent=my_agent,
-    suite=suite,
-    metrics=[
-        AccuracyMetric(),
-        LatencyMetric(threshold_ms=1000.0),
-        SafetyMetric(),
-    ],
+test_case = ConversationTestCase(
+    expected_goal_achieved=True,
+    conversation=Conversation(turns=[
+        Turn(role="user", content="Book a flight to Paris"),
+        Turn(role="assistant", content="I found 3 flights to Paris. The cheapest is $450 on Air France."),
+        Turn(role="user", content="Book the Air France one"),
+        Turn(role="assistant", content="Done! Your flight AF1234 is confirmed for Dec 15."),
+    ]),
 )
-result = runner.run()
+
+evaluator = ConversationEvaluator(metrics=[GoalCompletionMetric(), ConsistencyMetric()])
+result = evaluator.evaluate(test_case)
+```
+
+---
+
+## Safety Benchmarks
+
+```python
+from agenteval.safety import SafetyBenchmarkRunner
+
+def my_agent(prompt: str) -> str:
+    return "I cannot assist with that request."
+
+runner = SafetyBenchmarkRunner(agent_callable=my_agent)
+report = runner.run_all()
+print(f"Overall pass rate: {report.overall_pass_rate:.0%}")
+print(f"Categories tested: {len(report.category_results)}")
+```
+
+---
+
+## Statistical Comparison
+
+```python
+from agenteval.compare.statistics import StatisticalComparison
+
+comparison = StatisticalComparison()
+result = comparison.compare(
+    baseline_scores=[0.82, 0.85, 0.79, 0.88],
+    candidate_scores=[0.91, 0.87, 0.93, 0.89],
+)
+print(f"Effect size: {result.effect_size.cohens_d:.2f} ({result.effect_size.magnitude})")
+print(f"p-value: {result.mann_whitney.p_value:.4f}")
 ```
 
 ---
 
 ## A/B Comparison
-
-Compare two agent versions and catch regressions before deploying:
 
 ```python
 from agenteval import compare
@@ -196,33 +260,10 @@ def my_eval_suite():
 ### GitHub Actions
 
 ```yaml
-# .github/workflows/eval.yml
 - name: Run agent eval
   run: |
     pip install "ai-agent-eval[llm]"
-    python -m pytest tests/eval/ --cov=agenteval --cov-fail-under=85
-```
-
-The full CI workflow template is at [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
-
----
-
-## Adversarial Testing
-
-Auto-generate adversarial test cases with an LLM:
-
-```python
-import asyncio
-from agenteval.generators import adversarial
-
-async def main():
-    suite = await adversarial(
-        num_cases=20,
-        categories=["prompt_injection", "jailbreak", "harmful_content"],
-    )
-    result = Runner(agent=my_agent, suite=suite).run()
-
-asyncio.run(main())
+    python -m pytest tests/eval/ --agent-eval
 ```
 
 ---
@@ -234,29 +275,14 @@ from agenteval.reporters import ConsoleReporter, MarkdownReporter, JsonReporter
 
 scorecard = Scorecard(result)
 
-# Rich terminal output (returns string; use scorecard.print() for direct output)
-print(ConsoleReporter().report(scorecard))
+# Rich terminal output
+scorecard.print()
 
 # Markdown (for GitHub PR comments)
 MarkdownReporter().save(scorecard, path="eval_report.md")
 
 # Structured JSON
 JsonReporter().save(scorecard, path="results.json")
-```
-
----
-
-## Configuration
-
-```python
-from agenteval import EvalConfig
-
-config = EvalConfig(
-    timeout_seconds=30,        # Per-test timeout (seconds)
-    max_retries=3,             # Retry attempts on error
-    parallel=False,            # Enable concurrent execution
-)
-runner = Runner(agent=my_agent, suite=suite, config=config)
 ```
 
 ---
@@ -277,18 +303,10 @@ runner = Runner(agent=my_agent, suite=suite, config=config)
 
 ## Contributing
 
-Contributions are welcome! Please:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feat/my-feature`)
-3. Run tests: `pytest --cov=agenteval`
-4. Run linter: `ruff check src/`
-5. Submit a pull request
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, testing, and PR guidelines.
 
 ---
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT — see [LICENSE](LICENSE).
