@@ -1,6 +1,6 @@
 # Metrics
 
-agenteval ships with 10 built-in metrics. Five are heuristic/timing-based and work without an LLM. Five require `pip install "agenteval[llm]"` and a configured API key.
+agenteval ships with 10 built-in metrics. Five are heuristic/timing-based and work without an LLM. Five require `pip install "ai-agent-eval[llm]"` and a configured API key.
 
 ## Heuristic metrics (no LLM needed)
 

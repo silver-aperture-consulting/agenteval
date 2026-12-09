@@ -25,6 +25,10 @@ htmlcov/
 *.swp
 *.swo
 
+# Environment
+.env
+.env.*
+
 # OS
 .DS_Store
 Thumbs.db
@@ -33,3 +37,6 @@ Thumbs.db
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Lock files (not needed for libraries)
+uv.lock

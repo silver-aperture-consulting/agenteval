@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/agenteval/
+      url: https://pypi.org/project/ai-agent-eval/
 
     steps:
       - name: Download build artifacts
@@ -53,4 +53,4 @@ jobs:
       - name: Publish to PyPI (trusted publishing / OIDC)
         uses: pypa/gh-action-pypi-publish@release/v1
         # No API token required — uses GitHub OIDC trusted publishing.
-        # Configure trusted publishing at: https://pypi.org/manage/project/agenteval/settings/publishing/
+        # Configure trusted publishing at: https://pypi.org/manage/project/ai-agent-eval/settings/publishing/

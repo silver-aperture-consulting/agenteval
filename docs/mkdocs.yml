@@ -1,6 +1,6 @@
 site_name: agenteval
 site_description: Framework-agnostic AI agent evaluation SDK
-repo_url: https://github.com/Silver-Aperture/agent-eval
+repo_url: https://github.com/silver-aperture-consulting/agenteval
 theme:
   name: material
   palette:

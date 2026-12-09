@@ -6,7 +6,7 @@ Demonstrates:
 - Filtering results by tag
 
 Requires:
-    pip install "agenteval[llm]"
+    pip install "ai-agent-eval[llm]"
     export OPENAI_API_KEY=sk-...  # or any LiteLLM-supported provider
 """
 import asyncio

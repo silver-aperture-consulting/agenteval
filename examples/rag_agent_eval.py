@@ -7,7 +7,7 @@ Demonstrates:
 - Passing retrieved context via TestCase.context
 
 Required extras:
-    pip install "agenteval[llm]"
+    pip install "ai-agent-eval[llm]"
     export OPENAI_API_KEY=sk-...  # or any LiteLLM-supported provider
 """
 from agenteval import TestSuite, TestCase, Runner, Scorecard

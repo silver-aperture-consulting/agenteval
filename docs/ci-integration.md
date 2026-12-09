@@ -46,6 +46,6 @@ assert scorecard.meets_grade("B"), f"Got {scorecard.overall_grade}, need B or ab
 ```yaml
 - name: Run agent eval
   run: |
-    pip install "agenteval[llm]"
+    pip install "ai-agent-eval[llm]"
     python -m pytest tests/eval/ --agent-eval --cov=agenteval
 ```

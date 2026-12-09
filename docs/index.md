@@ -18,11 +18,11 @@
 ## Installation
 
 ```bash
-pip install agenteval
+pip install ai-agent-eval
 ```
 
 With LLM-judge metrics:
 
 ```bash
-pip install "agenteval[llm]"
+pip install "ai-agent-eval[llm]"
 ```

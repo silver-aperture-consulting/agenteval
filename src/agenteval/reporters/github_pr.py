@@ -46,14 +46,14 @@ class GitHubPRReporter(BaseReporter):
 
         Raises:
             httpx.HTTPStatusError: If the GitHub API returns an error response.
-            ImportError: If ``httpx`` is not installed (``pip install "agenteval[github]"``).
+            ImportError: If ``httpx`` is not installed (``pip install "ai-agent-eval[github]"``).
         """
         try:
             import httpx
         except ImportError as exc:
             raise ImportError(
                 "httpx is required for GitHubPRReporter. "
-                'Install it with: pip install "agenteval[github]"'
+                'Install it with: pip install "ai-agent-eval[github]"'
             ) from exc
 
         body = self.report(scorecard)

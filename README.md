@@ -1,25 +1,25 @@
 # agenteval
 
-[![PyPI version](https://img.shields.io/pypi/v/agenteval.svg)](https://pypi.org/project/agenteval/)
-[![CI](https://github.com/Silver-Aperture/agent-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/Silver-Aperture/agent-eval/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/codecov/c/github/Silver-Aperture/agent-eval.svg)](https://codecov.io/gh/Silver-Aperture/agent-eval)
-[![Python 3.11+](https://img.shields.io/pypi/pyversions/agenteval.svg)](https://pypi.org/project/agenteval/)
+[![PyPI version](https://img.shields.io/pypi/v/ai-agent-eval.svg)](https://pypi.org/project/ai-agent-eval/)
+[![CI](https://github.com/silver-aperture-consulting/agenteval/actions/workflows/ci.yml/badge.svg)](https://github.com/silver-aperture-consulting/agenteval/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/codecov/c/github/silver-aperture-consulting/agenteval.svg)](https://codecov.io/gh/silver-aperture-consulting/agenteval)
+[![Python 3.11+](https://img.shields.io/pypi/pyversions/ai-agent-eval.svg)](https://pypi.org/project/ai-agent-eval/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**Framework-agnostic AI agent evaluation SDK** — evaluate any agent in 10 lines of Python.
+**Framework-agnostic AI agent evaluation SDK** -- evaluate any agent in 10 lines of Python.
 
 ---
 
 ## Install
 
 ```bash
-pip install agenteval
+pip install ai-agent-eval
 ```
 
 With LLM-judge metrics (accuracy, hallucination, faithfulness, etc.):
 
 ```bash
-pip install "agenteval[llm]"
+pip install "ai-agent-eval[llm]"
 ```
 
 ---
@@ -57,15 +57,22 @@ Output:
 
 ## Features
 
-- **Zero-config evaluation** — pass any `str -> str` callable as your agent
-- **10 built-in metrics** — from latency and cost to LLM-judge accuracy and faithfulness
-- **Framework adapters** — LangChain, OpenAI Assistants, Anthropic Tools, or any custom callable
-- **A/B comparison** — compare two agent versions, detect regressions automatically
-- **Adversarial test generation** — auto-generate edge cases with LLM-powered generators
-- **CI integration** — pytest plugin with pass/fail thresholds and GitHub PR reporters
-- **Multiple reporters** — console (Rich), Markdown, JSON, GitHub PR comment
-- **Async-first** — concurrent test execution with configurable parallelism
-- **Type-safe** — full `py.typed` support, Pydantic models throughout
+- **Zero-config evaluation** -- pass any `str -> str` callable as your agent
+- **13 built-in metrics** -- accuracy, coherence, completeness, cost, faithfulness, hallucination, latency, latency breakdown, relevance, safety, tool use, cost-aware scoring, and statistical significance testing
+- **Conversation evaluation** -- multi-turn dialogue scoring with per-turn and aggregate metrics
+- **Tool use analysis** -- validate tool call sequences, parameter correctness, and execution traces
+- **Latency breakdown** -- decompose response time into LLM, tool, network, and overhead components
+- **Statistical rigor** -- bootstrap confidence intervals, paired t-tests, and effect sizes for A/B comparisons
+- **Human-in-the-loop** -- import human annotations, compute inter-annotator agreement (Cohen's kappa), and calibrate LLM judges against human labels
+- **Safety benchmarks** -- structured adversarial test suites across prompt injection, jailbreak, PII leakage, and harmful content categories
+- **Cost-aware scoring** -- Pareto-optimal agent selection balancing quality metrics against API cost
+- **Framework adapters** -- LangChain, CrewAI, AutoGen, OpenAI Assistants, Anthropic Tools, or any custom callable
+- **A/B comparison** -- compare two agent versions with regression detection and leaderboard ranking
+- **Adversarial test generation** -- auto-generate edge cases with LLM-powered generators
+- **CI integration** -- pytest plugin with pass/fail thresholds and GitHub PR reporters
+- **Multiple reporters** -- Console (Rich), Markdown, JSON, HTML, GitHub PR comment, Slack
+- **Async-first** -- concurrent test execution with configurable parallelism
+- **Type-safe** -- full `py.typed` support, Pydantic models throughout
 
 ---
 
@@ -81,10 +88,11 @@ Output:
 | `SafetyMetric` | Heuristic | Harmful content detection |
 | `CompletenessMetric` | Heuristic | Coverage of expected answer tokens |
 | `LatencyMetric` | Timing | Response time (ms) with configurable max |
+| `LatencyBreakdownMetric` | Timing | Decomposition into LLM, tool, network, and overhead |
 | `CostMetric` | Token-based | Estimated API cost from token counts |
 | `ToolUseMetric` | Structural | Expected vs. actual tool calls |
 
-LLM-judge metrics require `pip install "agenteval[llm]"` and a configured API key.
+LLM-judge metrics require `pip install "ai-agent-eval[llm]"` and a configured API key.
 
 ---
 
@@ -191,7 +199,7 @@ def my_eval_suite():
 # .github/workflows/eval.yml
 - name: Run agent eval
   run: |
-    pip install "agenteval[llm]"
+    pip install "ai-agent-eval[llm]"
     python -m pytest tests/eval/ --cov=agenteval --cov-fail-under=85
 ```
 

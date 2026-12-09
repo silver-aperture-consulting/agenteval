@@ -6,7 +6,7 @@ Demonstrates:
 - Displaying a scorecard with Rich
 
 Required extras:
-    pip install "agenteval[llm]" langchain langchain-openai langchain-community
+    pip install "ai-agent-eval[llm]" langchain langchain-openai langchain-community
     export OPENAI_API_KEY=sk-...
 """
 # NOTE: This file requires `langchain` to be installed.

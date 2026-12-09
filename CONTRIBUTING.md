@@ -5,7 +5,7 @@ Thanks for your interest in contributing!
 ## Setup
 
 ```bash
-git clone https://github.com/Silver-Aperture/agent-eval.git
+git clone https://github.com/silver-aperture-consulting/agenteval.git
 cd agent-eval
 python -m venv .venv
 source .venv/bin/activate   # or .venv\Scripts\activate on Windows

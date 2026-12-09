@@ -31,7 +31,7 @@ class JudgeResponse(BaseModel):
 class LLMJudge:
     """Calls an LLM (via litellm) to evaluate agent responses.
 
-    litellm is an optional dependency; install via ``pip install agenteval[llm]``.
+    litellm is an optional dependency; install via ``pip install ai-agent-eval[llm]``.
     """
 
     def __init__(self, config: EvalConfig) -> None:

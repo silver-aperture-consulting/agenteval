@@ -1,7 +1,7 @@
 """quickstart.py — Evaluate any callable agent in under 10 lines.
 
 Run:
-    pip install agenteval
+    pip install ai-agent-eval
     python examples/quickstart.py
 """
 from agenteval import TestSuite, TestCase, Runner, Scorecard
